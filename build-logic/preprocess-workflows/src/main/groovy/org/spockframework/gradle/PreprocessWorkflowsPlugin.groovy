@@ -29,7 +29,7 @@ class PreprocessWorkflowsPlugin implements Plugin<Project> {
   void apply(Project project) {
     def libs = project.extensions.getByType(VersionCatalogsExtension).find('libs').orElseThrow(AssertionError::new)
     def kotlinCompilerEmbeddableClasspath = project.configurations.detachedConfiguration(
-      libs.findLibrary('workflows-kotlin-compilerEmbeddable').orElseThrow(AssertionError::new).get(),
+      libs.findLibrary('workflows-kotlin-nativeCompilerEmbeddable').orElseThrow(AssertionError::new).get(),
     )
     def kotlinCompilerClasspath = project.configurations.detachedConfiguration(
       libs.findLibrary('workflows-kotlin-compiler').orElseThrow(AssertionError::new).get(),

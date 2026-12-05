@@ -27,9 +27,6 @@ abstract class PreprocessGithubWorkflowWorkAction implements WorkAction<Paramete
           it.args('-no-stdlib', '-no-reflect')
           it.args('-classpath', parameters.mainKtsClasspath.asPath)
           it.args('-script', parameters.workflowScript.get().asFile.absolutePath)
-
-          // work-around for https://youtrack.jetbrains.com/issue/KT-42101
-          it.systemProperty('kotlin.main.kts.compiled.scripts.cache.dir', '')
         }
         return
       } catch (Exception e) {

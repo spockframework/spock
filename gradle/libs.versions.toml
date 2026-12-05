@@ -13,7 +13,7 @@ junitPlatformVersionRange = "[1.12,7)"
 asm = '9.10.1'
 mockito4 = '4.11.0'
 mockito5 = '5.24.0'
-workflows-kotlin = "2.4.21"
+workflows-kotlin = "2.5.0"
 
 [libraries]
 jetbrains-annotations = "org.jetbrains:annotations:26.1.0"
@@ -42,7 +42,7 @@ junit-platform-console.module = "org.junit.platform:junit-platform-console"
 junit-platform-launcher.module = "org.junit.platform:junit-platform-launcher"
 junit-platform-testkit.module = "org.junit.platform:junit-platform-testkit"
 workflows-kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "workflows-kotlin" }
-workflows-kotlin-compilerEmbeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "workflows-kotlin" }
+workflows-kotlin-nativeCompilerEmbeddable = { module = "org.jetbrains.kotlin:kotlin-native-compiler-embeddable", version.ref = "workflows-kotlin" }
 workflows-kotlin-mainKts = { module = "org.jetbrains.kotlin:kotlin-main-kts", version.ref = "workflows-kotlin" }
 workflows-kotlin-scriptingCompiler = { module = "org.jetbrains.kotlin:kotlin-scripting-compiler", version.ref = "workflows-kotlin" }
 

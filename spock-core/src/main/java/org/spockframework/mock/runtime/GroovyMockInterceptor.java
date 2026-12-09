@@ -16,11 +16,13 @@ package org.spockframework.mock.runtime;
 
 import org.spockframework.mock.*;
 import org.spockframework.runtime.GroovyRuntimeUtil;
+import org.spockframework.util.ExceptionUtil;
 import spock.lang.Specification;
 
 import java.lang.reflect.Method;
 
 import groovy.lang.*;
+import org.codehaus.groovy.runtime.InvokerInvocationException;
 
 import static java.util.Arrays.asList;
 
@@ -54,14 +56,22 @@ public class GroovyMockInterceptor extends BaseMockInterceptor {
         (String)args[0], GroovyRuntimeUtil.asArgumentArray(args[1]));
     }
     if (isMethod(method, "getProperty", String.class)) {
-      String methodName = handleGetProperty((GroovyObject)target, args);
-      if (methodName != null) {
-        return getMockMetaClass().getProperty(target, (String) args[0]);
+      if (handleGetProperty((GroovyObject)target, args) != null) {
+        try {
+          return getMockMetaClass().getProperty(target, (String) args[0]);
+        } catch (InvokerInvocationException e) {
+          // callers that bypass the Groovy call site, e.g. Java code, expect the original exception
+          return ExceptionUtil.sneakyThrow(e.getCause());
+        }
       }
     }
     if (isMethod(method, "setProperty", String.class, Object.class)) {
-      getMockMetaClass().setProperty(target, (String) args[0], args[1]);
-      return null;
+      try {
+        getMockMetaClass().setProperty(target, (String) args[0], args[1]);
+        return null;
+      } catch (InvokerInvocationException e) {
+        return ExceptionUtil.sneakyThrow(e.getCause());
+      }
     }
     if (isMethod(method, "methodMissing", String.class, Object.class)) {
       throw new MissingMethodException((String)args[0],

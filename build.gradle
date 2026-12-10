@@ -1,3 +1,5 @@
+import org.spockframework.gradle.JavadocOfflineLink
+
 import static org.spockframework.gradle.AsciiDocLinkVerifier.verifyAnchorlessCrossDocumentLinks
 import static org.spockframework.gradle.AsciiDocLinkVerifier.verifyLinksAndAnchors
 
@@ -98,6 +100,13 @@ nohttp {
   source.exclude "**/build*/**"
   source.exclude "**/.shelf/**"
 }
+
+// The package lists are taken from the javadoc jars, as fetching them from the documentation sites on every execution is flaky.
+ext.javadocOfflineLinks = [
+  JavadocOfflineLink.register(project, "groovy", "https://docs.groovy-lang.org/docs/groovy-$groovyVersion/html/gapi/", "$groovyGroup:groovy:$groovyVersion:javadoc"),
+  JavadocOfflineLink.register(project, "junit4", "https://junit.org/junit4/javadoc/latest/", "${libs.junit4.get()}:javadoc"),
+  JavadocOfflineLink.register(project, "mockito", "https://javadoc.io/doc/org.mockito/mockito-core/${libs.versions.mockito5.get()}/", "${libs.mockito5.get()}:javadoc"),
+]
 
 allprojects {
   ext.displayName = null
@@ -486,13 +495,12 @@ File script(String name) {
 def configureJavadoc(TaskProvider javadoc, boolean root = false) {
   javadoc.configure {
     include "spock/**"
+    def javadocTask = it
+    rootProject.javadocOfflineLinks.each { it.applyTo(javadocTask) }
     configure(options) {
       options.addStringOption('Xdoclint:none', '-quiet')
       options.noTimestamp()
       options.addStringOption('source', '1.8')
-      links "https://docs.groovy-lang.org/docs/groovy-$groovyVersion/html/gapi/"
-      links "https://junit.org/junit4/javadoc/latest/"
-      links "https://javadoc.io/doc/org.mockito/mockito-core/${libs.versions.mockito5.get()}/"
       // Use offline package list, as the JavaVersion is fixed to 8 for the time being
       // and Hamcrest has certificate issues for their domain.
       linksOffline("https://docs.oracle.com/javase/8/docs/api/", "${root ? '' : '../'}javadoc/java-8")

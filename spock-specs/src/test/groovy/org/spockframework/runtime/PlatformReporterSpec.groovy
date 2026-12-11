@@ -16,11 +16,16 @@
 package org.spockframework.runtime
 
 import spock.lang.Specification
+import spock.lang.TempDir
+
+import java.nio.file.Files
+import java.nio.file.Path
 
 import org.junit.platform.commons.PreconditionViolationException
 import org.junit.platform.engine.EngineExecutionListener
 import org.junit.platform.engine.TestDescriptor
-import org.junit.platform.engine.reporting.OutputDirectoryProvider
+import org.junit.platform.engine.reporting.FileEntry
+import org.junit.platform.engine.reporting.ReportEntry
 
 class PlatformReporterSpec extends Specification {
 
@@ -29,9 +34,101 @@ class PlatformReporterSpec extends Specification {
     getDisplayName() >> 'a node'
   }
 
+  @TempDir
+  Path tempDir
+
+  PlatformReporter reporter = new PlatformReporter(listener, descriptor, { throw new AssertionError() })
+
+  def "entries published before the node started are sent when it starts"() {
+    when:
+    reporter.publish('early')
+
+    then:
+    0 * listener._
+
+    when:
+    reporter.started()
+
+    then:
+    1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [value: 'early'] })
+  }
+
+  def "entries published before the node started are sent when it finishes without starting"() {
+    given:
+    reporter.publish('early')
+
+    when:
+    reporter.finished()
+
+    then:
+    1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [value: 'early'] })
+  }
+
+  def "publishing after the node finished fails"() {
+    given:
+    reporter.started()
+    reporter.finished()
+
+    when:
+    reporter.publish('late')
+
+    then:
+    IllegalStateException e = thrown()
+    e.message == "Cannot publish report entries for 'a node' after it has finished"
+    0 * listener._
+  }
+
+  def "several key-value pairs are published as one entry"() {
+    given:
+    reporter.started()
+
+    when:
+    reporter.publish(a: '1', b: '2')
+
+    then:
+    1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [a: '1', b: '2'] })
+  }
+
+  def "existing files and directories are published"() {
+    given:
+    reporter.started()
+    def file = Files.write(tempDir.resolve('report.txt'), 'content'.bytes)
+    def directory = Files.createDirectory(tempDir.resolve('screenshots'))
+
+    when:
+    reporter.publishFile(file, 'text/plain')
+    reporter.publishDirectory(directory)
+
+    then:
+    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == file && it.mediaType.get() == 'text/plain' })
+
+    then:
+    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == directory && !it.mediaType.present })
+  }
+
+  def "publishing a path of the wrong type fails"() {
+    given:
+    reporter.started()
+    def file = Files.write(tempDir.resolve('report.txt'), 'content'.bytes)
+
+    when:
+    reporter.publishFile(tempDir, null)
+
+    then:
+    IllegalArgumentException fileError = thrown()
+    fileError.message == "Published path must be a regular file: $tempDir"
+
+    when:
+    reporter.publishDirectory(file)
+
+    then:
+    IllegalArgumentException directoryError = thrown()
+    directoryError.message == "Published path must be a directory: $file"
+    0 * listener._
+  }
+
   def "invalid entries are rejected with a Spock exception"(Map<String, String> entries, String message) {
     given:
-    def reporter = new PlatformReporter(listener, descriptor, { throw new AssertionError() })
     reporter.started()
 
     when:
@@ -54,7 +151,7 @@ class PlatformReporterSpec extends Specification {
 
   def "a missing output directory is reported with a Spock exception"() {
     given:
-    def reporter = new PlatformReporter(listener, descriptor, {
+    reporter = new PlatformReporter(listener, descriptor, {
       throw new PreconditionViolationException('No OutputDirectoryCreator was configured for this request')
     })
     reporter.started()

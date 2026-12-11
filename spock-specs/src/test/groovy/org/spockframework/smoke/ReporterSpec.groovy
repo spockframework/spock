@@ -173,6 +173,39 @@ class ASpec extends Specification {
     reportEntries(results) == 'ASpec -> [value:before failure]'
   }
 
+  def "iterations of a rolled-up feature running in parallel all report on the feature"() {
+    given:
+    runner.configurationScript {
+      runner {
+        parallel {
+          enabled true
+          fixed(4)
+        }
+      }
+    }
+
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  @Rollup
+  def "a feature"() {
+    specificationContext.reporter.publish("iteration $i")
+
+    expect: true
+
+    where:
+    i << (1..20)
+  }
+}
+''')
+
+    then:
+    def entries = results.allEvents().reportingEntryPublished().list()
+    verifyEach(entries) { it.testDescriptor.displayName == 'a feature' }
+    entries.collect { it.getRequiredPayload(ReportEntry).keyValuePairs.value }.toSorted() ==
+      (1..20).collect { "iteration $it".toString() }.toSorted()
+  }
+
   def "publishing after the node has finished fails"() {
     given:
     runner.addClassImport(IReporter)

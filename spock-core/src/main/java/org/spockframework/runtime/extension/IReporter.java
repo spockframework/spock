@@ -105,7 +105,8 @@ public interface IReporter {
    * @param writer receives the path of the file to create; the file must exist after it returns
    * @throws IllegalArgumentException if {@code name} is not a single path segment
    * @throws IllegalStateException if the node this reporter belongs to has already finished,
-   * or the test launcher provides no output directory
+   * or the test launcher provides no output directory;
+   * if the node finishes while {@code writer} runs, the written content stays in the output directory unpublished
    */
   void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer);
 
@@ -118,7 +119,8 @@ public interface IReporter {
    * @param writer receives the path of the already created directory
    * @throws IllegalArgumentException if {@code name} is not a single path segment
    * @throws IllegalStateException if the node this reporter belongs to has already finished,
-   * or the test launcher provides no output directory
+   * or the test launcher provides no output directory;
+   * if the node finishes while {@code writer} runs, the written content stays in the output directory unpublished
    */
   void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer);
 }

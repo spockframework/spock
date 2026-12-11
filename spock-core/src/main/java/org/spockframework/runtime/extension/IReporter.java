@@ -29,9 +29,11 @@ import java.util.Map;
  * <p>
  * The entries are attached to the closest node that is visible in the test report:
  * <ul>
- *   <li>{@code setupSpec}, {@code cleanupSpec}, and {@code @Shared} field initializers report on the specification.</li>
- *   <li>Iterations of an unrolled feature report on the iteration.</li>
- *   <li>Simple features and iterations of a rolled-up feature report on the feature.</li>
+ *   <li>Specification interceptors, {@code setupSpec}, {@code cleanupSpec}, and {@code @Shared} field initializers
+ *   report on the specification.</li>
+ *   <li>Feature interceptors and data providers report on the feature.</li>
+ *   <li>Iteration interceptors, field initializers, {@code setup}, {@code cleanup}, and the feature method
+ *   report on the iteration if the feature is unrolled, otherwise on the feature.</li>
  * </ul>
  * <p>
  * Entries can be published as long as the node they belong to has not finished.

@@ -1275,9 +1275,9 @@ In contrast to `@TempDir`, that directory is kept after the test run.
 
 The entries are attached to the closest node that is visible in the test report:
 
-* `setupSpec`, `cleanupSpec`, `@Shared` field initializers, and specification interceptors report on the specification.
-* Iterations of an unrolled feature report on the iteration.
-* Simple features and iterations of a <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>> feature report on the feature.
+* Specification interceptors, `setupSpec`, `cleanupSpec`, and `@Shared` field initializers report on the specification.
+* Feature interceptors and data providers report on the feature.
+* Iteration interceptors, field initializers, `setup`, `cleanup`, and the feature method report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
 
 Entries published before the node has started, for example in field initializers, are published once it starts.
 Publishing to a reporter after its node has finished throws an `IllegalStateException`.

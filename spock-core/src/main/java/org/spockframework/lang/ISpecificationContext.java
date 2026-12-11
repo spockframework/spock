@@ -48,8 +48,7 @@ public interface ISpecificationContext extends IStoreProvider {
   /**
    * Returns the reporter for publishing additional information to the test report.
    * <p>
-   * In the context of the shared instance it reports on the specification,
-   * otherwise on the current iteration, or on the feature if the iterations are not reported individually.
+   * See {@link IReporter} for the node the entries are attached to.
    *
    * @return the reporter
    * @since 2.6

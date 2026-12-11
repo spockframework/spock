@@ -46,6 +46,15 @@ public class MethodInvocation implements IMethodInvocation {
   private final StoreProvider storeProvider;
   private final IReporter reporter;
 
+  /**
+   * @deprecated use the constructor that takes an {@link IReporter}; {@link #getReporter()} returns {@code null}
+   */
+  @Deprecated
+  public MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, Object sharedInstance,
+                          Object instance, Object target, MethodInfo method, List<IMethodInterceptor> scopedInterceptors, Object[] arguments) {
+    this(feature, iteration, storeProvider, null, sharedInstance, instance, target, method, scopedInterceptors, arguments);
+  }
+
   public MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, IReporter reporter, Object sharedInstance,
                           Object instance, Object target, MethodInfo method, List<IMethodInterceptor> scopedInterceptors, Object[] arguments) {
     this.feature = feature;

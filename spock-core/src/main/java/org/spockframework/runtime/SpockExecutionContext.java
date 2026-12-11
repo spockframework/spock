@@ -16,14 +16,15 @@
 package org.spockframework.runtime;
 
 import org.spockframework.runtime.model.*;
+import org.spockframework.util.IThrowableFunction;
 import org.spockframework.util.InternalSpockError;
 import spock.lang.Specification;
 
 import org.junit.platform.engine.*;
-import org.junit.platform.engine.reporting.OutputDirectoryProvider;
 import org.junit.platform.engine.support.hierarchical.EngineExecutionContext;
 
-import java.util.function.Supplier;
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class SpockExecutionContext implements EngineExecutionContext, Cloneable {
   private EngineExecutionListener engineExecutionListener;
@@ -48,20 +49,20 @@ public class SpockExecutionContext implements EngineExecutionContext, Cloneable 
 
   private StoreProvider storeProvider;
 
-  private final Supplier<OutputDirectoryProvider> outputDirectoryProvider;
+  private final IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator;
 
   private PlatformReporter reporter;
 
   public SpockExecutionContext(EngineExecutionListener engineExecutionListener) {
-    this(engineExecutionListener, () -> {
+    this(engineExecutionListener, descriptor -> {
       throw new IllegalStateException("The test launcher provides no output directory");
     });
   }
 
   public SpockExecutionContext(EngineExecutionListener engineExecutionListener,
-                               Supplier<OutputDirectoryProvider> outputDirectoryProvider) {
+                               IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator) {
     this.engineExecutionListener = engineExecutionListener;
-    this.outputDirectoryProvider = outputDirectoryProvider;
+    this.outputDirectoryCreator = outputDirectoryCreator;
     this.storeProvider = StoreProvider.createRootStoreProvider();
   }
 
@@ -181,7 +182,7 @@ public class SpockExecutionContext implements EngineExecutionContext, Cloneable 
    * Makes {@code node} the target of all report entries published within this context.
    */
   SpockExecutionContext withReporterFor(TestDescriptor node) {
-    return clone().setReporter(new PlatformReporter(engineExecutionListener, node, outputDirectoryProvider));
+    return clone().setReporter(new PlatformReporter(engineExecutionListener, node, outputDirectoryCreator));
   }
 
   public Specification getSharedInstance() {

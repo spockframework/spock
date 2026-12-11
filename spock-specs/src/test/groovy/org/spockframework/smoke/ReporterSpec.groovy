@@ -29,7 +29,7 @@ import java.nio.file.Path
 
 import org.junit.platform.engine.TestDescriptor
 import org.junit.platform.engine.reporting.FileEntry
-import org.junit.platform.engine.reporting.OutputDirectoryProvider
+import org.junit.platform.engine.OutputDirectoryCreator
 import org.junit.platform.engine.reporting.ReportEntry
 import org.junit.platform.testkit.engine.EngineExecutionResults
 import org.junit.platform.testkit.engine.EngineTestKit
@@ -281,16 +281,16 @@ class ASpec extends Specification {
   }
 
   private EngineExecutionResults runWithOutputDirectory(Class specClass) {
-    OutputDirectoryProvider provider = [
+    OutputDirectoryCreator creator = [
       getRootDirectory     : { outputRoot },
       createOutputDirectory: { TestDescriptor descriptor ->
         Files.createDirectories(outputRoot.resolve(descriptor.displayName.replaceAll(/\W/, '_')))
       }
-    ] as OutputDirectoryProvider
+    ] as OutputDirectoryCreator
     runner.withNewContext {
       EngineTestKit.engine('spock')
         .selectors(selectClass(specClass))
-        .outputDirectoryProvider(provider)
+        .outputDirectoryCreator(creator)
         .execute()
     }
   }

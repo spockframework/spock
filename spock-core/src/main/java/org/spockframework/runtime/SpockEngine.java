@@ -33,7 +33,7 @@ public class SpockEngine extends HierarchicalTestEngine<SpockExecutionContext> {
 
   @Override
   protected SpockExecutionContext createExecutionContext(ExecutionRequest request) {
-    return new SpockExecutionContext(request.getEngineExecutionListener(), request::getOutputDirectoryProvider);
+    return new SpockExecutionContext(request.getEngineExecutionListener(), PlatformOutputDirectories.of(request));
   }
 
   @Override

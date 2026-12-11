@@ -18,6 +18,7 @@ package org.spockframework.runtime;
 import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.util.ExceptionUtil;
 import org.spockframework.util.IThrowableConsumer;
+import org.spockframework.util.IThrowableFunction;
 import org.spockframework.util.Nullable;
 
 import java.io.IOException;
@@ -27,13 +28,11 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.reporting.FileEntry;
-import org.junit.platform.engine.reporting.OutputDirectoryProvider;
 import org.junit.platform.engine.reporting.ReportEntry;
 
 /**
@@ -48,15 +47,15 @@ class PlatformReporter implements IReporter {
 
   private final EngineExecutionListener listener;
   private final TestDescriptor descriptor;
-  private final Supplier<OutputDirectoryProvider> outputDirectoryProvider;
+  private final IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator;
   private final List<Runnable> pending = new ArrayList<>();
   private State state = State.PENDING;
 
   PlatformReporter(EngineExecutionListener listener, TestDescriptor descriptor,
-                   Supplier<OutputDirectoryProvider> outputDirectoryProvider) {
+                   IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator) {
     this.listener = listener;
     this.descriptor = descriptor;
-    this.outputDirectoryProvider = outputDirectoryProvider;
+    this.outputDirectoryCreator = outputDirectoryCreator;
   }
 
   synchronized void started() {
@@ -126,7 +125,7 @@ class PlatformReporter implements IReporter {
     checkNotFinished();
     Path outputDirectory = null;
     try {
-      outputDirectory = outputDirectoryProvider.get().createOutputDirectory(descriptor);
+      outputDirectory = outputDirectoryCreator.apply(descriptor);
     } catch (JUnitException e) {
       // thrown if the launcher configured no output directory, or disabled it like the EngineTestKit
       throw new IllegalStateException("The test launcher provides no output directory: " + e.getMessage(), e);

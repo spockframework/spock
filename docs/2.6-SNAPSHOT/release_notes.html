@@ -29,7 +29,29 @@
 <div class="sect1">
 <h2 id="_2_6_tbd"><a class="anchor" href="#_2_6_tbd"></a><a class="link" href="#_2_6_tbd">2.6 (tbd)</a></h2>
 <div class="sectionbody">
-
+<div class="sect2">
+<h3 id="_misc"><a class="anchor" href="#_misc"></a><a class="link" href="#_misc">Misc</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Fix non-global <code>GroovySpy</code> property access bypassing <code>propertyMissing</code> <a href="https://github.com/spockframework/spock/issues/1815">#1815</a></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Writing a public field, or a property value that needs coercion, now works as well</p>
+</li>
+<li>
+<p>Writing an unknown property now throws <code>MissingPropertyException</code> instead of <code>MissingMethodException</code></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Fix <code>GroovySpy</code> invoking a <code>final</code> property accessor twice if it throws a checked exception</p>
+</li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -82,7 +104,7 @@ Using <code>!!</code> on a <code>switch</code> still <a href="spock_primer.html#
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc"><a class="anchor" href="#_misc"></a><a class="link" href="#_misc">Misc</a></h3>
+<h3 id="_misc_2"><a class="anchor" href="#_misc_2"></a><a class="link" href="#_misc_2">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -270,7 +292,7 @@ See <a href="extensions.html#temp-dir-cleanup">TempDir Cleanup</a> <a href="http
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_2"><a class="anchor" href="#_misc_2"></a><a class="link" href="#_misc_2">Misc</a></h3>
+<h3 id="_misc_3"><a class="anchor" href="#_misc_3"></a><a class="link" href="#_misc_3">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -318,7 +340,7 @@ See <a href="extensions.html#temp-dir-cleanup">TempDir Cleanup</a> <a href="http
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_3"><a class="anchor" href="#_misc_3"></a><a class="link" href="#_misc_3">Misc</a></h3>
+<h3 id="_misc_4"><a class="anchor" href="#_misc_4"></a><a class="link" href="#_misc_4">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -392,7 +414,7 @@ The motivation of the change is to allow users to define features in base specif
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_4"><a class="anchor" href="#_misc_4"></a><a class="link" href="#_misc_4">Misc</a></h3>
+<h3 id="_misc_5"><a class="anchor" href="#_misc_5"></a><a class="link" href="#_misc_5">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -472,7 +494,7 @@ The motivation of the change is to allow users to define features in base specif
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_5"><a class="anchor" href="#_misc_5"></a><a class="link" href="#_misc_5">Misc</a></h3>
+<h3 id="_misc_6"><a class="anchor" href="#_misc_6"></a><a class="link" href="#_misc_6">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -606,7 +628,7 @@ When subclassing <code>SingleResponseGenerator</code> it does not make sense to 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_6"><a class="anchor" href="#_misc_6"></a><a class="link" href="#_misc_6">Misc</a></h3>
+<h3 id="_misc_7"><a class="anchor" href="#_misc_7"></a><a class="link" href="#_misc_7">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -747,7 +769,7 @@ See <a href="extensions.html#temp-dir-cleanup">TempDir Cleanup</a> <a href="http
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_7"><a class="anchor" href="#_misc_7"></a><a class="link" href="#_misc_7">Misc</a></h3>
+<h3 id="_misc_8"><a class="anchor" href="#_misc_8"></a><a class="link" href="#_misc_8">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1120,7 +1142,7 @@ Many thanks to Ayşe Altınsoy (@AltinsoyAyse) for creating the logo through man
 </div>
 </div>
 <div class="sect1">
-<h2 id="_misc_8"><a class="anchor" href="#_misc_8"></a><a class="link" href="#_misc_8">Misc</a></h2>
+<h2 id="_misc_9"><a class="anchor" href="#_misc_9"></a><a class="link" href="#_misc_9">Misc</a></h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
@@ -1181,7 +1203,7 @@ See <a href="extensions.html#precondition-context">Precondition Context</a> for 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_9"><a class="anchor" href="#_misc_9"></a><a class="link" href="#_misc_9">Misc</a></h3>
+<h3 id="_misc_10"><a class="anchor" href="#_misc_10"></a><a class="link" href="#_misc_10">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1294,7 +1316,7 @@ If you are one of the few that have already used <code>@ResourceLockChildren</co
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_10"><a class="anchor" href="#_misc_10"></a><a class="link" href="#_misc_10">Misc</a></h3>
+<h3 id="_misc_11"><a class="anchor" href="#_misc_11"></a><a class="link" href="#_misc_11">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1337,7 +1359,7 @@ These two properties are still supported and used by the <code>@Issue</code> ext
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_11"><a class="anchor" href="#_misc_11"></a><a class="link" href="#_misc_11">Misc</a></h3>
+<h3 id="_misc_12"><a class="anchor" href="#_misc_12"></a><a class="link" href="#_misc_12">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1650,7 +1672,7 @@ It was the only class that required <code>ant</code> and was basically just a on
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_12"><a class="anchor" href="#_misc_12"></a><a class="link" href="#_misc_12">Misc</a></h3>
+<h3 id="_misc_13"><a class="anchor" href="#_misc_13"></a><a class="link" href="#_misc_13">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1865,7 +1887,7 @@ This may result in weird runtime errors.
 </div>
 </div>
 <div class="sect2">
-<h3 id="_misc_13"><a class="anchor" href="#_misc_13"></a><a class="link" href="#_misc_13">Misc</a></h3>
+<h3 id="_misc_14"><a class="anchor" href="#_misc_14"></a><a class="link" href="#_misc_14">Misc</a></h3>
 <div class="ulist">
 <ul>
 <li>
@@ -1922,7 +1944,7 @@ See <a href="https://docs.junit.org/5.14.4/running-tests/build-support.html" cla
 </div>
 </div>
 <div class="sect3">
-<h4 id="_misc_14"><a class="anchor" href="#_misc_14"></a><a class="link" href="#_misc_14">Misc</a></h4>
+<h4 id="_misc_15"><a class="anchor" href="#_misc_15"></a><a class="link" href="#_misc_15">Misc</a></h4>
 <div class="ulist">
 <ul>
 <li>
@@ -3460,7 +3482,7 @@ No build tool installation is required; the only prerequisite for building Spock
 <div id="footer">
 <div id="footer-text">
 Version 2.6-SNAPSHOT<br>
-Last updated 2026-12-10 11:41:09 UTC
+Last updated 2026-12-11 16:22:48 UTC
 </div>
 </div>
 </body>

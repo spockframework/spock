@@ -7346,6 +7346,13 @@ It has legacy status and was last released for [Spock 0.7 and Groovy versions 1.
 
 ### 2.6 (tbd)
 
+#### Misc
+
+- Fix non-global `GroovySpy` property access bypassing `propertyMissing` [#1815](https://github.com/spockframework/spock/issues/1815)
+  - Writing a public field, or a property value that needs coercion, now works as well
+  - Writing an unknown property now throws `MissingPropertyException` instead of `MissingMethodException`
+- Fix `GroovySpy` invoking a `final` property accessor twice if it throws a checked exception
+
 
 ### 2.5 (2026-10-06)
 

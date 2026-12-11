@@ -37,6 +37,35 @@ class GroovySpiesThatAreGlobal extends Specification {
     0 * _
   }
 
+  def "does not retry a final getter that throws"() {
+    given:
+    GroovySpies.ThrowingPropertyAccessors spy = GroovySpy(global: true)
+
+    when:
+    spy.value
+
+    then:
+    IOException error = thrown()
+    error.message == "getter failed"
+    spy.getterCalls == 1
+  }
+
+  @PendingFeatureIf(value = { GroovyRuntimeUtil.MAJOR_VERSION == 5 },
+    reason = "Groovy 5 does not unwrap the InvokerInvocationException at the call site of a property write, " +
+      "so the IOException arrives wrapped.")
+  def "does not retry a final setter that throws"() {
+    given:
+    GroovySpies.ThrowingPropertyAccessors spy = GroovySpy(global: true)
+
+    when:
+    spy.value = "value"
+
+    then:
+    IOException error = thrown()
+    error.message == "setter failed"
+    spy.setterCalls == 1
+  }
+
   def "global mocking is undone before next method"() {
     when:
     new ArrayList().add(1)

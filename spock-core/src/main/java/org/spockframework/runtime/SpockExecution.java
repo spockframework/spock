@@ -25,17 +25,9 @@ public class SpockExecution implements ISpockExecution {
   private final StoreProvider storeProvider;
   private final IReporter reporter;
 
-  /**
-   * @deprecated use the constructor that takes an {@link IReporter}; {@link #getReporter()} returns {@code null}
-   */
-  @Deprecated
-  public SpockExecution(StoreProvider storeProvider) {
-    this(storeProvider, null);
-  }
-
   public SpockExecution(StoreProvider storeProvider, IReporter reporter) {
     this.storeProvider = Objects.requireNonNull(storeProvider);
-    this.reporter = reporter;
+    this.reporter = Objects.requireNonNull(reporter);
   }
 
   @Override

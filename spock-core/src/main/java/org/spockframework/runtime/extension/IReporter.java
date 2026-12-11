@@ -46,6 +46,7 @@ public interface IReporter {
    * Publishes the given key-value pairs.
    *
    * @param entries the entries to publish; must not be empty, and keys and values must not be blank
+   * @throws IllegalArgumentException if {@code entries} is empty or contains blank keys or values
    * @throws IllegalStateException if the node this reporter belongs to has already finished
    */
   void publish(Map<String, String> entries);
@@ -93,10 +94,12 @@ public interface IReporter {
    * <p>
    * In contrast to {@link spock.lang.TempDir}, the output directory is not deleted after the test run.
    *
-   * @param name the file name; must not contain path separators
+   * @param name the file name; must be a single path segment
    * @param mediaType the media type of the file, for example {@code "image/png"}, or {@code null} if unknown
    * @param writer receives the path of the file to create; the file must exist after it returns
-   * @throws IllegalStateException if the node this reporter belongs to has already finished
+   * @throws IllegalArgumentException if {@code name} is not a single path segment
+   * @throws IllegalStateException if the node this reporter belongs to has already finished,
+   * or the test launcher provides no output directory
    */
   void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer);
 
@@ -105,9 +108,11 @@ public interface IReporter {
    * <p>
    * In contrast to {@link spock.lang.TempDir}, the output directory is not deleted after the test run.
    *
-   * @param name the directory name; must not contain path separators
+   * @param name the directory name; must be a single path segment
    * @param writer receives the path of the already created directory
-   * @throws IllegalStateException if the node this reporter belongs to has already finished
+   * @throws IllegalArgumentException if {@code name} is not a single path segment
+   * @throws IllegalStateException if the node this reporter belongs to has already finished,
+   * or the test launcher provides no output directory
    */
   void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer);
 }

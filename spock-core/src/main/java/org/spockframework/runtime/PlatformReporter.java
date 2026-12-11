@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.EngineExecutionListener;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.reporting.FileEntry;
@@ -76,6 +77,7 @@ class PlatformReporter implements IReporter {
 
   @Override
   public void publish(Map<String, String> entries) {
+    checkEntries(entries);
     ReportEntry entry = ReportEntry.from(entries);
     emit(() -> listener.reportingEntryPublished(descriptor, entry));
   }
@@ -125,10 +127,34 @@ class PlatformReporter implements IReporter {
     Path outputDirectory = null;
     try {
       outputDirectory = outputDirectoryProvider.get().createOutputDirectory(descriptor);
+    } catch (JUnitException e) {
+      // thrown if the launcher configured no output directory, or disabled it like the EngineTestKit
+      throw new IllegalStateException("The test launcher provides no output directory: " + e.getMessage(), e);
     } catch (IOException e) {
       ExceptionUtil.sneakyThrow(e);
     }
     return outputDirectory.resolve(name);
+  }
+
+  /**
+   * Validates what {@link ReportEntry#from(Map)} would reject, so callers get a Spock exception instead of a JUnit one.
+   */
+  private static void checkEntries(Map<String, String> entries) {
+    if (entries == null || entries.isEmpty()) {
+      throw new IllegalArgumentException("Report entries must not be empty");
+    }
+    entries.forEach((key, value) -> {
+      if (isBlank(key)) {
+        throw new IllegalArgumentException("Report entry keys must not be blank: " + entries);
+      }
+      if (isBlank(value)) {
+        throw new IllegalArgumentException("Report entry value for '" + key + "' must not be blank");
+      }
+    });
+  }
+
+  private static boolean isBlank(@Nullable String value) {
+    return value == null || value.trim().isEmpty();
   }
 
   private static void checkSingleSegment(String name) {

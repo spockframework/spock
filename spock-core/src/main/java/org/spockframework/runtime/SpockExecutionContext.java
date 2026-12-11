@@ -54,7 +54,7 @@ public class SpockExecutionContext implements EngineExecutionContext, Cloneable 
 
   public SpockExecutionContext(EngineExecutionListener engineExecutionListener) {
     this(engineExecutionListener, () -> {
-      throw new IllegalStateException("No OutputDirectoryProvider was configured");
+      throw new IllegalStateException("The test launcher provides no output directory");
     });
   }
 

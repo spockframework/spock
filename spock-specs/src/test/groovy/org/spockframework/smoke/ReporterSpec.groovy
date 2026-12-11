@@ -99,6 +99,28 @@ class ASpec extends Specification {
     snapshotter.assertThat(reportEntries(results)).matchesSnapshot()
   }
 
+  def "specification context reporter in a where block reports on the specification"() {
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  def "a feature"() {
+    expect: true
+
+    where:
+    i << provide()
+  }
+
+  def provide() {
+    specificationContext.reporter.publish('provider')
+    [1]
+  }
+}
+''')
+
+    then:
+    reportEntries(results) == 'ASpec -> [value:provider]'
+  }
+
   def "extensions publish report entries via the method invocation"(@Snapshot SpockSnapshotter snapshotter) {
     given:
     runner.addClassImport(PublishFromInterceptors)

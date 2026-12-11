@@ -1279,6 +1279,9 @@ The entries are attached to the closest node that is visible in the test report:
 * Feature interceptors and data providers report on the feature.
 * Iteration interceptors, field initializers, `setup`, `cleanup`, and the feature method report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
 
+Data providers run on the shared instance, so `specificationContext.reporter` in a `where:` block reports on the specification.
+Extensions intercepting a data provider get a reporter for the feature from `IMethodInvocation.getReporter()`.
+
 Entries published before the node has started, for example in field initializers, are published once it starts.
 Publishing to a reporter after its node has finished throws an `IllegalStateException`.
 

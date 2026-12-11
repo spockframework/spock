@@ -36,6 +36,10 @@ import java.util.Map;
  *   report on the iteration if the feature is unrolled, otherwise on the feature.</li>
  * </ul>
  * <p>
+ * Data providers run on the shared instance, so {@code specificationContext.reporter} in a {@code where:} block
+ * reports on the specification, while {@link IMethodInvocation#getReporter()} of a data provider interceptor
+ * reports on the feature.
+ * <p>
  * Entries can be published as long as the node they belong to has not finished.
  * Entries published before the node has started are buffered until it starts.
  * Implementations are thread-safe.

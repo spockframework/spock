@@ -1254,6 +1254,7 @@ Since Spock 2.6, specifications and extensions can publish additional informatio
 Spock forwards the entries to the JUnit Platform, so build tools and IDEs can show them next to the test results.
 
 Extensions get the reporter from `IMethodInvocation.getReporter()`.
+Global extensions can also publish on the engine node, using `ISpockExecution.getReporter()` in `executionStart` and `executionStop`.
 
 .Interceptor publishing the duration of each iteration
 [source,groovy,indent=0]
@@ -1275,6 +1276,7 @@ In contrast to `@TempDir`, that directory is kept after the test run.
 
 The entries are attached to the closest node that is visible in the test report:
 
+* `ISpockExecution.getReporter()` reports on the engine node.
 * Specification interceptors, `setupSpec`, `cleanupSpec`, and `@Shared` field initializers report on the specification.
 * Feature interceptors and data providers report on the feature.
 * Iteration interceptors, field initializers, `setup`, `cleanup`, and the feature method report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.

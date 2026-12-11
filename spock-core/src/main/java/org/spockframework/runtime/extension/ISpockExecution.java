@@ -37,4 +37,16 @@ public interface ISpockExecution {
    * @since 2.4
    */
   IStore getStore(IStore.Namespace namespace);
+
+  /**
+   * Returns the reporter for publishing additional information on the engine node of the test report.
+   * <p>
+   * The reporter can be used from {@link IGlobalExtension#executionStart(ISpockExecution)}
+   * until {@link IGlobalExtension#executionStop(ISpockExecution)} returns.
+   *
+   * @return the reporter
+   * @since 2.6
+   */
+  @Beta
+  IReporter getReporter();
 }

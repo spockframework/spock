@@ -29,6 +29,7 @@ import java.util.Map;
  * <p>
  * The entries are attached to the closest node that is visible in the test report:
  * <ul>
+ *   <li>Global extensions report on the engine node via {@link ISpockExecution#getReporter()}.</li>
  *   <li>Specification interceptors, {@code setupSpec}, {@code cleanupSpec}, and {@code @Shared} field initializers
  *   report on the specification.</li>
  *   <li>Feature interceptors and data providers report on the feature.</li>

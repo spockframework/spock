@@ -15,6 +15,7 @@
 
 package org.spockframework.runtime;
 
+import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.runtime.extension.ISpockExecution;
 import org.spockframework.runtime.extension.IStore;
 
@@ -22,13 +23,28 @@ import java.util.Objects;
 
 public class SpockExecution implements ISpockExecution {
   private final StoreProvider storeProvider;
+  private final IReporter reporter;
 
+  /**
+   * @deprecated use the constructor that takes an {@link IReporter}; {@link #getReporter()} returns {@code null}
+   */
+  @Deprecated
   public SpockExecution(StoreProvider storeProvider) {
+    this(storeProvider, null);
+  }
+
+  public SpockExecution(StoreProvider storeProvider, IReporter reporter) {
     this.storeProvider = Objects.requireNonNull(storeProvider);
+    this.reporter = reporter;
   }
 
   @Override
   public IStore getStore(IStore.Namespace namespace) {
     return storeProvider.getStore(namespace);
+  }
+
+  @Override
+  public IReporter getReporter() {
+    return reporter;
   }
 }

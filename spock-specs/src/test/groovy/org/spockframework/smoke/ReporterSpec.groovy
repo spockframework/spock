@@ -206,6 +206,25 @@ class ASpec extends Specification {
       (1..20).collect { "iteration $it".toString() }.toSorted()
   }
 
+  def "global extensions publish report entries on the engine node"() {
+    given:
+    runner.extensionClasses << EngineReportingExtension
+
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  def "a feature"() {
+    expect: true
+  }
+}
+''')
+
+    then:
+    reportEntries(results) == '''\
+Spock -> [value:executionStart]
+Spock -> [value:executionStop]'''
+  }
+
   def "publishing after the node has finished fails"() {
     given:
     runner.addClassImport(IReporter)
@@ -306,6 +325,18 @@ class ASpec extends Specification {
       FileEntry entry = it.getRequiredPayload(FileEntry)
       "${it.testDescriptor.displayName} -> ${entry.path.fileName} (${entry.mediaType.orElse('-')})".toString()
     }
+  }
+}
+
+class EngineReportingExtension implements IGlobalExtension {
+  @Override
+  void executionStart(ISpockExecution spockExecution) {
+    spockExecution.reporter.publish('executionStart')
+  }
+
+  @Override
+  void executionStop(ISpockExecution spockExecution) {
+    spockExecution.reporter.publish('executionStop')
   }
 }
 

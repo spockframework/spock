@@ -28,7 +28,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 import org.junit.platform.engine.TestDescriptor
-import org.junit.platform.engine.TestExecutionResult
 import org.junit.platform.engine.reporting.FileEntry
 import org.junit.platform.engine.reporting.OutputDirectoryProvider
 import org.junit.platform.engine.reporting.ReportEntry
@@ -206,26 +205,24 @@ class ASpec extends Specification {
     Files.isRegularFile(outputRoot.resolve('a_feature').resolve('screenshots').resolve('a.png'))
   }
 
-  def "file names must not contain path separators"() {
-    given:
-    def specClass = compiler.compileWithImports('''
+  def "file names must be a single path segment"(String name) {
+    when:
+    runner.runWithImports("""
 class ASpec extends Specification {
   def "a feature"() {
-    specificationContext.reporter.publishFile('../escape.txt', null) {}
+    specificationContext.reporter.publishFile('$name', null) { throw new AssertionError('writer must not run') }
 
     expect: true
   }
 }
-''')[0]
-
-    when:
-    def results = runWithOutputDirectory(specClass)
+""")
 
     then:
-    with(results.testEvents().failed().list()[0].getRequiredPayload(TestExecutionResult).throwable.get()) {
-      it instanceof IllegalArgumentException
-      message == 'Name must not contain path separators: ../escape.txt'
-    }
+    IllegalArgumentException e = thrown()
+    e.message == "Name must be a single path segment: '$name'"
+
+    where:
+    name << ['../escape.txt', 'a/b', '..', '.', '']
   }
 
   private EngineExecutionResults runWithOutputDirectory(Class specClass) {

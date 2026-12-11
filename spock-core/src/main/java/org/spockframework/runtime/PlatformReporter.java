@@ -23,6 +23,7 @@ import org.spockframework.util.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -119,6 +120,7 @@ class PlatformReporter implements IReporter {
   }
 
   private Path resolveInOutputDirectory(String name) {
+    checkSingleSegment(name);
     checkNotFinished();
     Path outputDirectory = null;
     try {
@@ -126,11 +128,14 @@ class PlatformReporter implements IReporter {
     } catch (IOException e) {
       ExceptionUtil.sneakyThrow(e);
     }
-    Path path = outputDirectory.resolve(name);
-    if (!outputDirectory.equals(path.getParent())) {
-      throw new IllegalArgumentException("Name must not contain path separators: " + name);
+    return outputDirectory.resolve(name);
+  }
+
+  private static void checkSingleSegment(String name) {
+    Path fileName = Paths.get(name).getFileName();
+    if (name.isEmpty() || fileName == null || !fileName.toString().equals(name) || ".".equals(name) || "..".equals(name)) {
+      throw new IllegalArgumentException("Name must be a single path segment: '" + name + "'");
     }
-    return path;
   }
 
   private static void accept(IThrowableConsumer<Path, ? extends Throwable> writer, Path path) {

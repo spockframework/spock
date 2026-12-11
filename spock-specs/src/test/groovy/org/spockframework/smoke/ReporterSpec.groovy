@@ -127,6 +127,31 @@ class ASpec extends Specification {
     snapshotter.assertThat(reportEntries(results)).matchesSnapshot()
   }
 
+  def "entries published before preparing the node failed are still published"() {
+    given:
+    runner.throwFailure = false
+
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  @Shared
+  def sharedField = initShared()
+
+  def "a feature"() {
+    expect: true
+  }
+
+  def initShared() {
+    specificationContext.reporter.publish('before failure')
+    throw new IOException('shared initializer failed')
+  }
+}
+''')
+
+    then:
+    reportEntries(results) == 'ASpec -> [value:before failure]'
+  }
+
   def "publishing after the node has finished fails"() {
     given:
     runner.addClassImport(IReporter)

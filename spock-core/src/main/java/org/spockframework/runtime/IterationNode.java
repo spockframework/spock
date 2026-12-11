@@ -29,7 +29,7 @@ public class IterationNode extends SpockNode<FeatureInfo> {
     context.getErrorInfoCollector().assertEmpty();
     context = context.withCurrentIteration(iterationInfo);
     if (isReported()) {
-      context = context.withReporterFor(this);
+      context = withReporter(context);
     }
     context = context.getRunner().createSpecInstance(context, false);
     context.getRunner().runInitializer(context);
@@ -66,7 +66,7 @@ public class IterationNode extends SpockNode<FeatureInfo> {
 
   @Override
   public void around(SpockExecutionContext context, Invocation<SpockExecutionContext> invocation) {
-    startReporting(context);
+    startReporting();
     ErrorInfoCollector errorInfoCollector = new ErrorInfoCollector();
     SpockExecutionContext innerContext = context.withErrorInfoCollector(errorInfoCollector);
     innerContext.getRunner().runIteration(innerContext, iterationInfo, () -> sneakyInvoke(invocation, innerContext));

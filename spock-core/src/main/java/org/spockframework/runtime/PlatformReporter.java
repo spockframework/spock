@@ -57,10 +57,6 @@ class PlatformReporter implements IReporter {
     this.outputDirectoryProvider = outputDirectoryProvider;
   }
 
-  boolean belongsTo(TestDescriptor node) {
-    return descriptor == node;
-  }
-
   synchronized void started() {
     if (state != State.PENDING) return;
     state = State.STARTED;

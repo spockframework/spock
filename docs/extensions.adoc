@@ -1247,6 +1247,41 @@ The extension generates the following output for the example code above.
 include::{sourcedir}/extension/ExtensionStoreSpec.groovy[tag=example-result]
 ----
 
+[[publishing-report-entries]]
+=== Publishing Report Entries
+
+Since Spock 2.6, specifications and extensions can publish additional information to the test report via `org.spockframework.runtime.extension.IReporter`.
+Spock forwards the entries to the JUnit Platform, so build tools and IDEs can show them next to the test results.
+
+Extensions get the reporter from `IMethodInvocation.getReporter()`.
+
+.Interceptor publishing the duration of each iteration
+[source,groovy,indent=0]
+----
+include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=interceptor]
+----
+
+Specifications get the reporter from `specificationContext.reporter`.
+
+[source,groovy,indent=0]
+----
+include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=spec-usage]
+----
+
+Besides key-value pairs, `IReporter` can publish files and directories.
+`publishFile(Path, String)` and `publishDirectory(Path)` publish existing files.
+`publishFile(String, String, IThrowableConsumer)` and `publishDirectory(String, IThrowableConsumer)` create them in an output directory that the JUnit Platform provides for the current node.
+In contrast to `@TempDir`, that directory is kept after the test run.
+
+The entries are attached to the closest node that is visible in the test report:
+
+* `setupSpec`, `cleanupSpec`, `@Shared` field initializers, and specification interceptors report on the specification.
+* Iterations of an unrolled feature report on the iteration.
+* Simple features and iterations of a <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>> feature report on the feature.
+
+Entries published before the node has started, for example in field initializers, are published once it starts.
+Publishing to a reporter after its node has finished throws an `IllegalStateException`.
+
 
 [[default-value-provider]]
 === Default Value Provider Extensions

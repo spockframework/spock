@@ -1,0 +1,168 @@
+/*
+ * Copyright 2026 the original author or authors.
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ *
+ */
+
+package org.spockframework.runtime;
+
+import org.spockframework.runtime.extension.IReporter;
+import org.spockframework.util.ExceptionUtil;
+import org.spockframework.util.IThrowableConsumer;
+import org.spockframework.util.Nullable;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import org.junit.platform.engine.EngineExecutionListener;
+import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.reporting.FileEntry;
+import org.junit.platform.engine.reporting.OutputDirectoryProvider;
+import org.junit.platform.engine.reporting.ReportEntry;
+
+/**
+ * Forwards report entries to the JUnit Platform for a single {@link TestDescriptor}.
+ * <p>
+ * The JUnit Platform only accepts entries between {@code executionStarted} and {@code executionFinished}
+ * of a descriptor, so entries published before the node started are buffered,
+ * and entries published after it finished are rejected.
+ */
+class PlatformReporter implements IReporter {
+  private enum State { PENDING, STARTED, FINISHED }
+
+  private final EngineExecutionListener listener;
+  private final TestDescriptor descriptor;
+  private final Supplier<OutputDirectoryProvider> outputDirectoryProvider;
+  private final List<Runnable> pending = new ArrayList<>();
+  private State state = State.PENDING;
+
+  PlatformReporter(EngineExecutionListener listener, TestDescriptor descriptor,
+                   Supplier<OutputDirectoryProvider> outputDirectoryProvider) {
+    this.listener = listener;
+    this.descriptor = descriptor;
+    this.outputDirectoryProvider = outputDirectoryProvider;
+  }
+
+  boolean belongsTo(TestDescriptor node) {
+    return descriptor == node;
+  }
+
+  synchronized void started() {
+    if (state != State.PENDING) return;
+    state = State.STARTED;
+    flushPending();
+  }
+
+  /**
+   * Must only be called after {@code executionStarted} was reported for the descriptor.
+   * This is the case for {@code Node.nodeFinished}, even if {@code Node.around} was never called
+   * because {@code Node.prepare} failed.
+   */
+  synchronized void finished() {
+    flushPending();
+    state = State.FINISHED;
+  }
+
+  @Override
+  public void publish(Map<String, String> entries) {
+    ReportEntry entry = ReportEntry.from(entries);
+    emit(() -> listener.reportingEntryPublished(descriptor, entry));
+  }
+
+  @Override
+  public void publishFile(Path file, @Nullable String mediaType) {
+    if (!Files.isRegularFile(file)) {
+      throw new IllegalArgumentException("Published path must be a regular file: " + file);
+    }
+    publishFileEntry(FileEntry.from(file, mediaType));
+  }
+
+  @Override
+  public void publishDirectory(Path directory) {
+    if (!Files.isDirectory(directory)) {
+      throw new IllegalArgumentException("Published path must be a directory: " + directory);
+    }
+    publishFileEntry(FileEntry.from(directory, null));
+  }
+
+  @Override
+  public void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer) {
+    Path file = resolveInOutputDirectory(name);
+    accept(writer, file);
+    publishFile(file, mediaType);
+  }
+
+  @Override
+  public void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer) {
+    Path directory = resolveInOutputDirectory(name);
+    try {
+      Files.createDirectory(directory);
+    } catch (IOException e) {
+      ExceptionUtil.sneakyThrow(e);
+    }
+    accept(writer, directory);
+    publishDirectory(directory);
+  }
+
+  private void publishFileEntry(FileEntry entry) {
+    emit(() -> listener.fileEntryPublished(descriptor, entry));
+  }
+
+  private Path resolveInOutputDirectory(String name) {
+    checkNotFinished();
+    Path outputDirectory = null;
+    try {
+      outputDirectory = outputDirectoryProvider.get().createOutputDirectory(descriptor);
+    } catch (IOException e) {
+      ExceptionUtil.sneakyThrow(e);
+    }
+    Path path = outputDirectory.resolve(name);
+    if (!outputDirectory.equals(path.getParent())) {
+      throw new IllegalArgumentException("Name must not contain path separators: " + name);
+    }
+    return path;
+  }
+
+  private static void accept(IThrowableConsumer<Path, ? extends Throwable> writer, Path path) {
+    try {
+      writer.accept(path);
+    } catch (Throwable t) {
+      ExceptionUtil.sneakyThrow(t);
+    }
+  }
+
+  private synchronized void emit(Runnable event) {
+    checkNotFinished();
+    if (state == State.PENDING) {
+      pending.add(event);
+    } else {
+      event.run();
+    }
+  }
+
+  private synchronized void checkNotFinished() {
+    if (state == State.FINISHED) {
+      throw new IllegalStateException("Cannot publish report entries for '" + descriptor.getDisplayName()
+        + "' after it has finished");
+    }
+  }
+
+  private void flushPending() {
+    pending.forEach(Runnable::run);
+    pending.clear();
+  }
+}

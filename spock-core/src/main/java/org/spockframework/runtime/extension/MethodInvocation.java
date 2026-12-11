@@ -44,12 +44,14 @@ public class MethodInvocation implements IMethodInvocation {
   private IMethodInterceptor nextInterceptor;
 
   private final StoreProvider storeProvider;
+  private final IReporter reporter;
 
-  public MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, Object sharedInstance,
+  public MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, IReporter reporter, Object sharedInstance,
                           Object instance, Object target, MethodInfo method, List<IMethodInterceptor> scopedInterceptors, Object[] arguments) {
     this.feature = feature;
     this.iteration = iteration;
     this.storeProvider = storeProvider;
+    this.reporter = reporter;
     this.sharedInstance = sharedInstance;
     this.instance = instance;
     this.target = target;
@@ -60,11 +62,12 @@ public class MethodInvocation implements IMethodInvocation {
       : CollectionUtil.concat(scopedInterceptors, method.getInterceptors()).iterator();
   }
 
-  private MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, Object sharedInstance,
+  private MethodInvocation(FeatureInfo feature, IterationInfo iteration, StoreProvider storeProvider, IReporter reporter, Object sharedInstance,
                           Object instance, Object target, MethodInfo method, Iterator<IMethodInterceptor> interceptors, Object[] arguments) {
     this.feature = feature;
     this.iteration = iteration;
     this.storeProvider = storeProvider;
+    this.reporter = reporter;
     this.sharedInstance = sharedInstance;
     this.instance = instance;
     this.target = target;
@@ -119,6 +122,11 @@ public class MethodInvocation implements IMethodInvocation {
   }
 
   @Override
+  public IReporter getReporter() {
+    return reporter;
+  }
+
+  @Override
   public void setArguments(Object[] arguments) {
     Checks.checkArgument(arguments.length == this.arguments.length, () -> "length of arguments array must not change from " + this.arguments.length + " to " + arguments.length);
     this.arguments = arguments;
@@ -136,7 +144,7 @@ public class MethodInvocation implements IMethodInvocation {
       nextInterceptor = interceptors.next();
     }
     if (nextInterceptor != null)
-      nextInterceptor.intercept(new MethodInvocation(feature, iteration, storeProvider,
+      nextInterceptor.intercept(new MethodInvocation(feature, iteration, storeProvider, reporter,
         sharedInstance, instance, target, method, interceptors, arguments.clone()));
     else method.invoke(target, arguments);
   }

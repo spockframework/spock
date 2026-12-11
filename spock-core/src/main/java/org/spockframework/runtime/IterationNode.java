@@ -28,6 +28,9 @@ public class IterationNode extends SpockNode<FeatureInfo> {
     context.getRunContext().ensureInstalled();
     context.getErrorInfoCollector().assertEmpty();
     context = context.withCurrentIteration(iterationInfo);
+    if (isReported()) {
+      context = context.withReporterFor(this);
+    }
     context = context.getRunner().createSpecInstance(context, false);
     context.getRunner().runInitializer(context);
     context.getErrorInfoCollector().assertEmpty();
@@ -63,6 +66,7 @@ public class IterationNode extends SpockNode<FeatureInfo> {
 
   @Override
   public void around(SpockExecutionContext context, Invocation<SpockExecutionContext> invocation) {
+    startReporting(context);
     ErrorInfoCollector errorInfoCollector = new ErrorInfoCollector();
     SpockExecutionContext innerContext = context.withErrorInfoCollector(errorInfoCollector);
     innerContext.getRunner().runIteration(innerContext, iterationInfo, () -> sneakyInvoke(invocation, innerContext));
@@ -72,6 +76,15 @@ public class IterationNode extends SpockNode<FeatureInfo> {
   @Override
   public Type getType() {
     return Type.TEST;
+  }
+
+  /**
+   * Iterations of simple and rolled-up features run with a listener that hides them from the JUnit Platform,
+   * so report entries must go to the feature instead.
+   */
+  private boolean isReported() {
+    FeatureInfo feature = iterationInfo.getFeature();
+    return feature.isParameterized() && feature.isReportIterations();
   }
 
   @Override

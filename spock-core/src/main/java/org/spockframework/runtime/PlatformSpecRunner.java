@@ -90,6 +90,7 @@ public class PlatformSpecRunner {
 
     // this is either for the shared spec instance or the current iteration
     getSpecificationContext(context).setStoreProvider(context.getStoreProvider());
+    getSpecificationContext(context).setReporter(context.getReporter());
     if (shared) {
       context = context.withSharedInstance(instance);
     }
@@ -428,7 +429,7 @@ public class PlatformSpecRunner {
 
     // slow lane
     MethodInvocation invocation = new MethodInvocation(context.getCurrentFeature(),
-      context.getCurrentIteration(), context.getStoreProvider(), context.getSharedInstance(), context.getCurrentInstance(), target, method, scopedInterceptors, methodArguments);
+      context.getCurrentIteration(), context.getStoreProvider(), context.getReporter(), context.getSharedInstance(), context.getCurrentInstance(), target, method, scopedInterceptors, methodArguments);
     try {
       invocation.proceed();
     } catch (Throwable throwable) {

@@ -43,6 +43,25 @@ public abstract class SpockNode<T extends SpecElementInfo<?,?>>
     }
   }
 
+  /**
+   * Must be called first in {@link #around}, which runs after {@code executionStarted} was reported.
+   */
+  protected void startReporting(SpockExecutionContext context) {
+    PlatformReporter reporter = context.getReporter();
+    if (reporter != null && reporter.belongsTo(this)) {
+      reporter.started();
+    }
+  }
+
+  @Override
+  public void nodeFinished(SpockExecutionContext context, TestDescriptor testDescriptor, TestExecutionResult result) {
+    // context is null if prepare failed before the reporter was created
+    PlatformReporter reporter = context == null ? null : context.getReporter();
+    if (reporter != null && reporter.belongsTo(this)) {
+      reporter.finished();
+    }
+  }
+
   protected SkipResult shouldBeSkipped(ISkippable skippable) {
     return skippable.isSkipped() ? SkipResult.skip(skippable.getSkipReason()) : SkipResult.doNotSkip();
   }

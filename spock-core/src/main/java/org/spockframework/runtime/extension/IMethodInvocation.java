@@ -119,6 +119,18 @@ public interface IMethodInvocation extends IStoreProvider {
   void resolveArgument(int index, Object value);
 
   /**
+   * Returns the reporter for publishing additional information to the test report.
+   * <p>
+   * For {@code setupSpec}, {@code cleanupSpec}, and specification interceptors it reports on the specification,
+   * otherwise on the current iteration, or on the feature if the iterations are not reported individually.
+   *
+   * @return the reporter
+   * @since 2.6
+   */
+  @Beta
+  IReporter getReporter();
+
+  /**
    * Proceeds with the method call. Always call this method
    * unless you want to suppress the method call.
    *

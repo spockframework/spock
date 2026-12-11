@@ -61,12 +61,13 @@ public abstract class FeatureNode extends SpockNode<FeatureInfo> {
 
   @Override
   public SpockExecutionContext prepare(SpockExecutionContext context) throws Exception {
-    return context.withChildStoreProvider();
+    return context.withChildStoreProvider().withReporterFor(this);
 
   }
 
   @Override
   public void around(SpockExecutionContext context, Invocation<SpockExecutionContext> invocation) {
+    startReporting(context);
     context.getRunContext().ensureInstalled();
     ErrorInfoCollector errorInfoCollector = new ErrorInfoCollector();
     final SpockExecutionContext innerContext = context.withErrorInfoCollector(errorInfoCollector);

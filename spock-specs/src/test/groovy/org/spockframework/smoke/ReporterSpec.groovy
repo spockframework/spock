@@ -1,0 +1,253 @@
+/*
+ * Copyright 2026 the original author or authors.
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ *
+ */
+
+package org.spockframework.smoke
+
+import org.spockframework.EmbeddedSpecification
+import org.spockframework.runtime.extension.*
+import org.spockframework.runtime.model.SpecInfo
+import org.spockframework.specs.extension.SpockSnapshotter
+import spock.lang.Snapshot
+import spock.lang.TempDir
+
+import java.lang.annotation.Retention
+import java.lang.annotation.RetentionPolicy
+import java.nio.file.Files
+import java.nio.file.Path
+
+import org.junit.platform.engine.TestDescriptor
+import org.junit.platform.engine.TestExecutionResult
+import org.junit.platform.engine.reporting.FileEntry
+import org.junit.platform.engine.reporting.OutputDirectoryProvider
+import org.junit.platform.engine.reporting.ReportEntry
+import org.junit.platform.testkit.engine.EngineExecutionResults
+import org.junit.platform.testkit.engine.EngineTestKit
+
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass
+
+class ReporterSpec extends EmbeddedSpecification {
+
+  @TempDir
+  Path outputRoot
+
+  def "report entries are attached to the closest node in the test report"(@Snapshot SpockSnapshotter snapshotter) {
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  @Shared
+  def sharedField = report('sharedField')
+
+  def field = report('field')
+
+  def setupSpec() {
+    report('setupSpec')
+  }
+
+  def setup() {
+    report('setup')
+  }
+
+  def "simple feature"() {
+    expect:
+    report('feature')
+  }
+
+  def "unrolled feature"() {
+    expect:
+    report("feature $i")
+
+    where:
+    i << [1, 2]
+  }
+
+  @Rollup
+  def "rolled-up feature"() {
+    expect:
+    report("feature $i")
+
+    where:
+    i << [1, 2]
+  }
+
+  def cleanup() {
+    report('cleanup')
+  }
+
+  def cleanupSpec() {
+    report('cleanupSpec')
+  }
+
+  def report(String value) {
+    specificationContext.reporter.publish(value)
+    value
+  }
+}
+''')
+
+    then:
+    snapshotter.assertThat(reportEntries(results)).matchesSnapshot()
+  }
+
+  def "extensions publish report entries via the method invocation"(@Snapshot SpockSnapshotter snapshotter) {
+    given:
+    runner.addClassImport(PublishFromInterceptors)
+
+    when:
+    def results = runner.runWithImports('''
+@PublishFromInterceptors
+class ASpec extends Specification {
+  def setupSpec() {}
+
+  def "simple feature"() {
+    expect: true
+  }
+
+  def "unrolled feature"() {
+    expect: true
+
+    where:
+    i << [1, 2]
+  }
+}
+''')
+
+    then:
+    snapshotter.assertThat(reportEntries(results)).matchesSnapshot()
+  }
+
+  def "publishing after the node has finished fails"() {
+    given:
+    runner.addClassImport(IReporter)
+
+    when:
+    runner.runWithImports('''
+class ASpec extends Specification {
+  @Shared
+  IReporter featureReporter
+
+  def "a feature"() {
+    featureReporter = specificationContext.reporter
+
+    expect: true
+  }
+
+  def cleanupSpec() {
+    featureReporter.publish('too late')
+  }
+}
+''')
+
+    then:
+    IllegalStateException e = thrown()
+    e.message == "Cannot publish report entries for 'a feature' after it has finished"
+  }
+
+  def "files and directories are created in the output directory and published"() {
+    given:
+    def specClass = compiler.compileWithImports('''
+class ASpec extends Specification {
+  def "a feature"() {
+    given:
+    def reporter = specificationContext.reporter
+    reporter.publishFile('report.txt', 'text/plain') { java.nio.file.Files.write(it, 'content'.bytes) }
+    reporter.publishDirectory('screenshots') { java.nio.file.Files.write(it.resolve('a.png'), [1] as byte[]) }
+
+    expect: true
+  }
+}
+''')[0]
+
+    when:
+    def results = runWithOutputDirectory(specClass)
+
+    then:
+    fileEntries(results) == [
+      'a feature -> report.txt (text/plain)',
+      'a feature -> screenshots (-)'
+    ]
+    new String(Files.readAllBytes(outputRoot.resolve('a_feature').resolve('report.txt'))) == 'content'
+    Files.isRegularFile(outputRoot.resolve('a_feature').resolve('screenshots').resolve('a.png'))
+  }
+
+  def "file names must not contain path separators"() {
+    given:
+    def specClass = compiler.compileWithImports('''
+class ASpec extends Specification {
+  def "a feature"() {
+    specificationContext.reporter.publishFile('../escape.txt', null) {}
+
+    expect: true
+  }
+}
+''')[0]
+
+    when:
+    def results = runWithOutputDirectory(specClass)
+
+    then:
+    with(results.testEvents().failed().list()[0].getRequiredPayload(TestExecutionResult).throwable.get()) {
+      it instanceof IllegalArgumentException
+      message == 'Name must not contain path separators: ../escape.txt'
+    }
+  }
+
+  private EngineExecutionResults runWithOutputDirectory(Class specClass) {
+    OutputDirectoryProvider provider = [
+      getRootDirectory     : { outputRoot },
+      createOutputDirectory: { TestDescriptor descriptor ->
+        Files.createDirectories(outputRoot.resolve(descriptor.displayName.replaceAll(/\W/, '_')))
+      }
+    ] as OutputDirectoryProvider
+    runner.withNewContext {
+      EngineTestKit.engine('spock')
+        .selectors(selectClass(specClass))
+        .outputDirectoryProvider(provider)
+        .execute()
+    }
+  }
+
+  private static String reportEntries(def results) {
+    results.allEvents().reportingEntryPublished().list().collect {
+      "${it.testDescriptor.displayName} -> ${it.getRequiredPayload(ReportEntry).keyValuePairs}"
+    }.join('\n')
+  }
+
+  private static List<String> fileEntries(EngineExecutionResults results) {
+    results.allEvents().fileEntryPublished().list().collect {
+      FileEntry entry = it.getRequiredPayload(FileEntry)
+      "${it.testDescriptor.displayName} -> ${entry.path.fileName} (${entry.mediaType.orElse('-')})".toString()
+    }
+  }
+}
+
+@Retention(RetentionPolicy.RUNTIME)
+@ExtensionAnnotation(PublishFromInterceptorsExtension)
+@interface PublishFromInterceptors {
+}
+
+class PublishFromInterceptorsExtension implements IAnnotationDrivenExtension<PublishFromInterceptors> {
+  @Override
+  void visitSpecAnnotation(PublishFromInterceptors annotation, SpecInfo spec) {
+    IMethodInterceptor interceptor = { IMethodInvocation invocation ->
+      invocation.reporter.publish(invocation.method.kind.name(), invocation.method.name ?: '-')
+      invocation.proceed()
+    }
+    spec.addInterceptor(interceptor)
+    spec.setupSpecMethods*.addInterceptor(interceptor)
+    spec.features*.addInterceptor(interceptor)
+    spec.features*.addIterationInterceptor(interceptor)
+    spec.features*.featureMethod*.addInterceptor(interceptor)
+  }
+}

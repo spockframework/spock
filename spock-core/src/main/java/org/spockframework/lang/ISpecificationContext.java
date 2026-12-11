@@ -16,6 +16,7 @@ package org.spockframework.lang;
 
 import org.spockframework.mock.IMockController;
 import org.spockframework.mock.IThreadAwareMockController;
+import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.runtime.extension.IStoreProvider;
 import org.spockframework.runtime.model.BlockInfo;
 import org.spockframework.runtime.model.FeatureInfo;
@@ -43,4 +44,16 @@ public interface ISpecificationContext extends IStoreProvider {
 
   @Beta
   IThreadAwareMockController getThreadAwareMockController();
+
+  /**
+   * Returns the reporter for publishing additional information to the test report.
+   * <p>
+   * In the context of the shared instance it reports on the specification,
+   * otherwise on the current iteration, or on the feature if the iterations are not reported individually.
+   *
+   * @return the reporter
+   * @since 2.6
+   */
+  @Beta
+  IReporter getReporter();
 }

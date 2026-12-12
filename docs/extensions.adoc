@@ -1297,10 +1297,9 @@ The entries are attached to the closest node that is visible in the test report:
 
 * `ISpockExecution.getReporter()` reports on the engine node.
 * Specification interceptors, `setupSpec`, `cleanupSpec`, and `@Shared` field initializers report on the specification.
-* Feature interceptors and data providers report on the feature.
+* Feature interceptors report on the feature.
 * Iteration interceptors, field initializers, `setup`, `cleanup`, and the feature method report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
 
-Extensions intercepting a data provider get a reporter for the feature from `IMethodInvocation.getReporter()`.
 Entries published before the node has started are buffered, and publishing after the node has finished throws an `IllegalStateException`.
 
 

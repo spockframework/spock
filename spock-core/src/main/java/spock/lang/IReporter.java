@@ -36,7 +36,7 @@ import java.util.Map;
  *   <li>Global extensions report on the engine node via {@link ISpockExecution#getReporter()}.</li>
  *   <li>Specification interceptors, {@code setupSpec}, {@code cleanupSpec}, and {@code @Shared} field initializers
  *   report on the specification.</li>
- *   <li>Feature interceptors and data providers report on the feature.</li>
+ *   <li>Feature interceptors report on the feature.</li>
  *   <li>Iteration interceptors, field initializers, {@code setup}, {@code cleanup}, and the feature method
  *   report on the iteration if the feature is unrolled, otherwise on the feature.</li>
  * </ul>

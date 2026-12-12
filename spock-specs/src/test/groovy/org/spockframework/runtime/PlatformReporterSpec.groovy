@@ -64,6 +64,29 @@ class PlatformReporterSpec extends Specification {
     1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [value: 'early'] })
   }
 
+  def "entries published by the listener while flushing on finish are sent directly"() {
+    given:
+    reporter.publish('early')
+
+    when:
+    reporter.finished()
+
+    then:
+    1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [value: 'early'] }) >> {
+      reporter.publish('reentrant')
+    }
+
+    then:
+    1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [value: 'reentrant'] })
+
+    when:
+    reporter.publish('late')
+
+    then:
+    IllegalStateException e = thrown()
+    e.message == "Cannot publish report entries for 'a node' after it has finished"
+  }
+
   def "publishing after the node finished fails"() {
     given:
     reporter.started()

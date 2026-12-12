@@ -71,8 +71,13 @@ class PlatformReporter implements IReporter {
    * because {@code Node.prepare} failed.
    */
   synchronized void finished() {
-    flushPending();
-    state = State.FINISHED;
+    // the node has started, so entries published while flushing are sent directly instead of modifying the pending list
+    state = State.STARTED;
+    try {
+      flushPending();
+    } finally {
+      state = State.FINISHED;
+    }
   }
 
   @Override

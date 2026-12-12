@@ -41,55 +41,67 @@ class ReporterSpec extends EmbeddedSpecification {
   @TempDir
   Path outputRoot
 
+  def setup() {
+    runner.addClassImport(IReporter)
+    compiler.addClassImport(IReporter)
+  }
+
   def "report entries are attached to the closest node in the test report"(@Snapshot SpockSnapshotter snapshotter) {
     when:
     def results = runner.runWithImports('''
 class ASpec extends Specification {
   @Shared
-  def sharedField = report('sharedField')
+  @Reporter
+  IReporter sharedReporter
 
-  def field = report('field')
+  @Shared
+  def sharedField = report(sharedReporter, 'sharedField')
 
-  def setupSpec() {
-    report('setupSpec')
+  @Reporter
+  IReporter reporter
+
+  def field = report(reporter, 'field')
+
+  def setupSpec(@Reporter IReporter reporter) {
+    report(reporter, 'setupSpec')
   }
 
-  def setup() {
-    report('setup')
+  def setup(@Reporter IReporter reporter) {
+    report(reporter, 'setup')
   }
 
-  def "simple feature"() {
+  def "simple feature"(@Reporter IReporter reporter) {
     expect:
-    report('feature')
+    report(reporter, 'feature')
   }
 
   def "unrolled feature"() {
     expect:
-    report("feature $i")
+    report(reporter, "feature $i")
 
     where:
     i << [1, 2]
   }
 
   @Rollup
-  def "rolled-up feature"() {
+  def "rolled-up feature"(@Reporter IReporter reporter) {
     expect:
-    report("feature $i")
+    report(reporter, "feature $i")
 
     where:
     i << [1, 2]
   }
 
-  def cleanup() {
-    report('cleanup')
+  def cleanup(@Reporter IReporter reporter) {
+    report(reporter, 'cleanup')
   }
 
-  def cleanupSpec() {
-    report('cleanupSpec')
+  def cleanupSpec(@Reporter IReporter reporter) {
+    report(reporter, 'cleanupSpec')
   }
 
-  def report(String value) {
-    specificationContext.reporter.publish(value)
+  def report(IReporter reporter, String value) {
+    reporter.publish(value)
     value
   }
 }
@@ -99,10 +111,14 @@ class ASpec extends Specification {
     snapshotter.assertThat(reportEntries(results)).matchesSnapshot()
   }
 
-  def "specification context reporter in a where block reports on the specification"() {
+  def "a shared reporter in a where block reports on the specification"() {
     when:
     def results = runner.runWithImports('''
 class ASpec extends Specification {
+  @Shared
+  @Reporter
+  IReporter reporter
+
   def "a feature"() {
     expect: true
 
@@ -111,7 +127,7 @@ class ASpec extends Specification {
   }
 
   def provide() {
-    specificationContext.reporter.publish('provider')
+    reporter.publish('provider')
     [1]
   }
 }
@@ -156,6 +172,10 @@ class ASpec extends Specification {
     def results = runner.runWithImports('''
 class ASpec extends Specification {
   @Shared
+  @Reporter
+  IReporter reporter
+
+  @Shared
   def sharedField = initShared()
 
   def "a feature"() {
@@ -163,7 +183,7 @@ class ASpec extends Specification {
   }
 
   def initShared() {
-    specificationContext.reporter.publish('before failure')
+    reporter.publish('before failure')
     throw new IOException('shared initializer failed')
   }
 }
@@ -188,8 +208,8 @@ class ASpec extends Specification {
     def results = runner.runWithImports('''
 class ASpec extends Specification {
   @Rollup
-  def "a feature"() {
-    specificationContext.reporter.publish("iteration $i")
+  def "a feature"(@Reporter IReporter reporter) {
+    reporter.publish("iteration $i")
 
     expect: true
 
@@ -226,17 +246,14 @@ Spock -> [value:executionStop]'''
   }
 
   def "publishing after the node has finished fails"() {
-    given:
-    runner.addClassImport(IReporter)
-
     when:
     runner.runWithImports('''
 class ASpec extends Specification {
   @Shared
   IReporter featureReporter
 
-  def "a feature"() {
-    featureReporter = specificationContext.reporter
+  def "a feature"(@Reporter IReporter reporter) {
+    featureReporter = reporter
 
     expect: true
   }
@@ -256,9 +273,8 @@ class ASpec extends Specification {
     given:
     def specClass = compiler.compileWithImports('''
 class ASpec extends Specification {
-  def "a feature"() {
+  def "a feature"(@Reporter IReporter reporter) {
     given:
-    def reporter = specificationContext.reporter
     reporter.publishFile('report.txt', 'text/plain') { it.text = 'content' }
     reporter.publishDirectory('screenshots') { it.resolve('a.png').bytes = [1] as byte[] }
 
@@ -283,8 +299,8 @@ class ASpec extends Specification {
     when:
     runner.runWithImports("""
 class ASpec extends Specification {
-  def "a feature"() {
-    specificationContext.reporter.publishFile('$name', null) { throw new AssertionError('writer must not run') }
+  def "a feature"(@Reporter IReporter reporter) {
+    reporter.publishFile('$name', null) { throw new AssertionError('writer must not run') }
 
     expect: true
   }
@@ -297,6 +313,46 @@ class ASpec extends Specification {
 
     where:
     name << ['../escape.txt', 'a/b', '..', '.', '']
+  }
+
+  def "untyped fields and parameters can be injected"() {
+    when:
+    def results = runner.runWithImports('''
+class ASpec extends Specification {
+  @Reporter
+  def fieldReporter
+
+  def "a feature"(@Reporter reporter) {
+    fieldReporter.publish('field')
+    reporter.publish('parameter')
+
+    expect: true
+  }
+}
+''')
+
+    then:
+    reportEntries(results) == '''\
+a feature -> [value:field]
+a feature -> [value:parameter]'''
+  }
+
+  def "injecting into a #target of the wrong type fails"(String target, String declaration, String message) {
+    when:
+    runner.runWithImports("""
+class ASpec extends Specification {
+  $declaration
+}
+""")
+
+    then:
+    IllegalArgumentException e = thrown()
+    e.message == message
+
+    where:
+    target      | declaration                                                    | message
+    'field'     | '@Reporter String reporter'                                    | "@Reporter field 'reporter' must be of type IReporter"
+    'parameter' | 'def "a feature"(@Reporter String reporter) { expect: true }' | "@Reporter parameter 'reporter' must be of type IReporter"
   }
 
   private EngineExecutionResults runWithOutputDirectory(Class specClass) {

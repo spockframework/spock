@@ -19,17 +19,19 @@ import org.spockframework.EmbeddedSpecification
 import org.spockframework.runtime.extension.IGlobalExtension
 import org.spockframework.runtime.extension.IMethodInterceptor
 import org.spockframework.runtime.extension.IMethodInvocation
+import org.spockframework.runtime.extension.IReporter
 import org.spockframework.runtime.model.SpecInfo
+import spock.lang.Reporter
 
 import org.junit.platform.engine.reporting.ReportEntry
 
 class ReporterDocSpec extends EmbeddedSpecification {
 
-  // tag::spec-usage[]
-  def "publish report entries"() {
-    given:
-    def reporter = specificationContext.reporter
+  // tag::field[]
+  @Reporter
+  IReporter reporter
 
+  def "publish report entries"() {
     when:
     reporter.publish('build', '42')
     reporter.publish(user: 'alice', role: 'admin')
@@ -37,7 +39,17 @@ class ReporterDocSpec extends EmbeddedSpecification {
     then:
     true
   }
-  // end::spec-usage[]
+  // end::field[]
+
+  // tag::parameter[]
+  def "publish report entries via a parameter"(@Reporter IReporter reporter) {
+    when:
+    reporter.publish('build', '42')
+
+    then:
+    true
+  }
+  // end::parameter[]
 
   def "interceptor publishes the duration"() {
     given:

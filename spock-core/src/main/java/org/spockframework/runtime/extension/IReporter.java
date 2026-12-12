@@ -27,6 +27,9 @@ import java.util.Map;
  * Publishes additional information about the currently running specification, feature, or iteration
  * to the test report, for example, to the JUnit Platform reporting infrastructure.
  * <p>
+ * Specifications get a reporter injected with {@link spock.lang.Reporter @Reporter},
+ * extensions get it from {@link IMethodInvocation#getReporter()} and {@link ISpockExecution#getReporter()}.
+ * <p>
  * The entries are attached to the closest node that is visible in the test report:
  * <ul>
  *   <li>Global extensions report on the engine node via {@link ISpockExecution#getReporter()}.</li>
@@ -36,10 +39,6 @@ import java.util.Map;
  *   <li>Iteration interceptors, field initializers, {@code setup}, {@code cleanup}, and the feature method
  *   report on the iteration if the feature is unrolled, otherwise on the feature.</li>
  * </ul>
- * <p>
- * Data providers run on the shared instance, so {@code specificationContext.reporter} in a {@code where:} block
- * reports on the specification, while {@link IMethodInvocation#getReporter()} of a data provider interceptor
- * reports on the feature.
  * <p>
  * Entries can be published as long as the node they belong to has not finished.
  * Entries published before the node has started are buffered until it starts.

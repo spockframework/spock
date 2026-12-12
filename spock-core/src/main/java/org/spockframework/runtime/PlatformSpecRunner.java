@@ -90,7 +90,6 @@ public class PlatformSpecRunner {
 
     // this is either for the shared spec instance or the current iteration
     getSpecificationContext(context).setStoreProvider(context.getStoreProvider());
-    getSpecificationContext(context).setReporter(context.getReporter());
     if (shared) {
       context = context.withSharedInstance(instance);
     }

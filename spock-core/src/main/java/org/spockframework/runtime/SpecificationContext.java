@@ -4,7 +4,6 @@ import org.spockframework.lang.ISpecificationContext;
 import org.spockframework.mock.IMockController;
 import org.spockframework.mock.IThreadAwareMockController;
 import org.spockframework.mock.runtime.MockController;
-import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.runtime.extension.IStore;
 import org.spockframework.runtime.extension.IStoreProvider;
 import org.spockframework.runtime.model.*;
@@ -24,7 +23,6 @@ public class SpecificationContext implements ISpecificationContext {
 
   private volatile Throwable thrownException;
   private volatile IStoreProvider storeProvider; // shared spec or iteration
-  private volatile IReporter reporter; // shared spec or iteration
 
   private final MockController mockController = new MockController();
 
@@ -120,14 +118,5 @@ public class SpecificationContext implements ISpecificationContext {
 
   public void setStoreProvider(IStoreProvider storeProvider) {
     this.storeProvider = storeProvider;
-  }
-
-  @Override
-  public IReporter getReporter() {
-    return reporter;
-  }
-
-  public void setReporter(IReporter reporter) {
-    this.reporter = reporter;
   }
 }

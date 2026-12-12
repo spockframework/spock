@@ -759,6 +759,38 @@ tasks.named("test", Test) {
 }
 ----
 
+[[reporter-extension]]
+=== Reporter
+
+Since Spock 2.6, the `@Reporter` extension injects an `org.spockframework.runtime.extension.IReporter`, which publishes additional information to the test report.
+Spock forwards the entries to the JUnit Platform, so build tools and IDEs can show them next to the test results.
+You can annotate a field, or a parameter of a fixture or feature method.
+
+.Reporter as field
+[source,groovy,indent=0]
+----
+include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=field]
+----
+
+.Reporter as parameter
+[source,groovy,indent=0]
+----
+include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=parameter]
+----
+
+A `@Shared` field and parameters of `setupSpec` and `cleanupSpec` report on the specification.
+Other fields and parameters of `setup`, `cleanup`, and feature methods report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
+Data providers run on the shared instance, so use a `@Shared` field in a `where:` block, which reports on the specification.
+
+Besides key-value pairs, `IReporter` can publish files and directories.
+`publishFile(Path, String)` and `publishDirectory(Path)` publish existing files.
+`publishFile(String, String, IThrowableConsumer)` and `publishDirectory(String, IThrowableConsumer)` create them in an output directory that the JUnit Platform provides for the current node.
+In contrast to `@TempDir`, that directory is kept after the test run.
+
+Entries published before the node has started, for example in field initializers, are published once it starts.
+Publishing to a reporter after its node has finished throws an `IllegalStateException`.
+Extensions can publish entries as well, see <<publishing-report-entries>>.
+
 == Third-Party Extensions
 
 You can find a list with some third-party extensions in the https://github.com/spockframework/spock/wiki/Third-Party-Extensions[Spock Wiki].
@@ -1250,8 +1282,7 @@ include::{sourcedir}/extension/ExtensionStoreSpec.groovy[tag=example-result]
 [[publishing-report-entries]]
 === Publishing Report Entries
 
-Since Spock 2.6, specifications and extensions can publish additional information to the test report via `org.spockframework.runtime.extension.IReporter`.
-Spock forwards the entries to the JUnit Platform, so build tools and IDEs can show them next to the test results.
+Since Spock 2.6, extensions can publish additional information to the test report via `org.spockframework.runtime.extension.IReporter`, the same type that specifications get injected with <<reporter-extension,`@Reporter`>>.
 
 Extensions get the reporter from `IMethodInvocation.getReporter()`.
 Global extensions can also publish on the engine node, using `ISpockExecution.getReporter()` in `executionStart` and `executionStop`.
@@ -1262,18 +1293,6 @@ Global extensions can also publish on the engine node, using `ISpockExecution.ge
 include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=interceptor]
 ----
 
-Specifications get the reporter from `specificationContext.reporter`.
-
-[source,groovy,indent=0]
-----
-include::{sourcedir}/extension/ReporterDocSpec.groovy[tag=spec-usage]
-----
-
-Besides key-value pairs, `IReporter` can publish files and directories.
-`publishFile(Path, String)` and `publishDirectory(Path)` publish existing files.
-`publishFile(String, String, IThrowableConsumer)` and `publishDirectory(String, IThrowableConsumer)` create them in an output directory that the JUnit Platform provides for the current node.
-In contrast to `@TempDir`, that directory is kept after the test run.
-
 The entries are attached to the closest node that is visible in the test report:
 
 * `ISpockExecution.getReporter()` reports on the engine node.
@@ -1281,11 +1300,8 @@ The entries are attached to the closest node that is visible in the test report:
 * Feature interceptors and data providers report on the feature.
 * Iteration interceptors, field initializers, `setup`, `cleanup`, and the feature method report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
 
-Data providers run on the shared instance, so `specificationContext.reporter` in a `where:` block reports on the specification.
 Extensions intercepting a data provider get a reporter for the feature from `IMethodInvocation.getReporter()`.
-
-Entries published before the node has started, for example in field initializers, are published once it starts.
-Publishing to a reporter after its node has finished throws an `IllegalStateException`.
+Entries published before the node has started are buffered, and publishing after the node has finished throws an `IllegalStateException`.
 
 
 [[default-value-provider]]

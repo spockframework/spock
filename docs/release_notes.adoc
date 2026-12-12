@@ -8,11 +8,11 @@ include::include.adoc[]
 
 === Highlights
 
-* Add `@Reporter` and `IReporter` to publish report entries and files to the JUnit Platform from specifications and extensions, see <<extensions.adoc#reporter-extension,Reporter>>
+* Add `@Reporter` and `IReporter` to publish report entries and files to the JUnit Platform from specifications and extensions, see <<extensions.adoc#reporter-extension,Reporter>> spockPull:2454[]
 
 === Breaking Changes
 
-* Spock now requires JUnit Platform 1.14 (JUnit 5.14) or newer
+* Raise the minimum JUnit Platform version to 1.14 (JUnit 5.14) spockPull:2454[]
 
 === Misc
 

@@ -428,7 +428,7 @@ public class PlatformSpecRunner {
 
     // slow lane
     MethodInvocation invocation = new MethodInvocation(context.getCurrentFeature(),
-      context.getCurrentIteration(), context.getStoreProvider(), context.getSharedInstance(), context.getCurrentInstance(), target, method, scopedInterceptors, methodArguments);
+      context.getCurrentIteration(), context.getStoreProvider(), context.getReporter(), context.getSharedInstance(), context.getCurrentInstance(), target, method, scopedInterceptors, methodArguments);
     try {
       invocation.proceed();
     } catch (Throwable throwable) {

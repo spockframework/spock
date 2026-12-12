@@ -15,20 +15,29 @@
 
 package org.spockframework.runtime;
 
+import spock.lang.IReporter;
 import org.spockframework.runtime.extension.ISpockExecution;
 import org.spockframework.runtime.extension.IStore;
+import org.spockframework.util.Checks;
 
 import java.util.Objects;
 
 public class SpockExecution implements ISpockExecution {
   private final StoreProvider storeProvider;
+  private final IReporter reporter;
 
-  public SpockExecution(StoreProvider storeProvider) {
+  public SpockExecution(StoreProvider storeProvider, IReporter reporter) {
     this.storeProvider = Objects.requireNonNull(storeProvider);
+    this.reporter = Checks.notNull(reporter, () -> "Reporter must not be null");
   }
 
   @Override
   public IStore getStore(IStore.Namespace namespace) {
     return storeProvider.getStore(namespace);
+  }
+
+  @Override
+  public IReporter getReporter() {
+    return reporter;
   }
 }

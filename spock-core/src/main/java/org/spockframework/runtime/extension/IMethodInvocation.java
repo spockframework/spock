@@ -18,6 +18,7 @@ package org.spockframework.runtime.extension;
 import org.spockframework.runtime.model.*;
 import org.spockframework.util.Beta;
 import org.spockframework.util.Nullable;
+import spock.lang.IReporter;
 
 /**
  * @author Peter Niederwieser
@@ -117,6 +118,17 @@ public interface IMethodInvocation extends IStoreProvider {
    */
   @Beta
   void resolveArgument(int index, Object value);
+
+  /**
+   * Returns the reporter for publishing additional information to the test report.
+   * <p>
+   * See {@link IReporter} for the node the entries are attached to.
+   *
+   * @return the reporter
+   * @since 2.6
+   */
+  @Beta
+  IReporter getReporter();
 
   /**
    * Proceeds with the method call. Always call this method

@@ -6,6 +6,14 @@ include::include.adoc[]
 
 == 2.6 (tbd)
 
+=== Highlights
+
+* Add `@Reporter` and `IReporter` to publish report entries and files to the JUnit Platform from specifications and extensions, see <<extensions.adoc#reporter-extension,Reporter>> spockPull:2454[]
+
+=== Breaking Changes
+
+* Raise the minimum JUnit Platform version to 1.14 (JUnit 5.14) spockPull:2454[]
+
 === Misc
 
 * Fix non-global `GroovySpy` property access bypassing `propertyMissing` spockIssue:1815[]

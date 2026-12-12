@@ -20,6 +20,12 @@ public abstract class SpockNode<T extends SpecElementInfo<?,?>>
   private final RunnerConfiguration configuration;
   private final T nodeInfo;
 
+  /**
+   * Kept on the node because {@link #nodeFinished} gets no context if {@link #prepare} failed,
+   * but entries published before the failure must still be flushed.
+   */
+  private volatile PlatformReporter reporter;
+
   protected SpockNode(UniqueId uniqueId, String displayName, TestSource source,
                       RunnerConfiguration configuration, T nodeInfo) {
     super(uniqueId, displayName, source);
@@ -40,6 +46,31 @@ public abstract class SpockNode<T extends SpecElementInfo<?,?>>
       invocation.invoke(context);
     } catch (Exception e) {
       ExceptionUtil.sneakyThrow(e);
+    }
+  }
+
+  /**
+   * Makes this node the target of all report entries published within the returned context.
+   */
+  protected SpockExecutionContext withReporter(SpockExecutionContext context) {
+    SpockExecutionContext result = context.withReporterFor(this);
+    reporter = result.getReporter();
+    return result;
+  }
+
+  /**
+   * Must be called first in {@link #around}, which runs after {@code executionStarted} was reported.
+   */
+  protected void startReporting() {
+    if (reporter != null) {
+      reporter.started();
+    }
+  }
+
+  @Override
+  public void nodeFinished(SpockExecutionContext context, TestDescriptor testDescriptor, TestExecutionResult result) {
+    if (reporter != null) {
+      reporter.finished();
     }
   }
 

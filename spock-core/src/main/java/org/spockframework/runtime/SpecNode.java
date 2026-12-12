@@ -24,7 +24,7 @@ public class SpecNode extends SpockNode<SpecInfo> {
   public SpockExecutionContext prepare(SpockExecutionContext context) throws Exception {
     context.getRunContext().ensureInstalled();
     PlatformParameterizedSpecRunner specRunner = context.getRunContext().createSpecRunner(getNodeInfo());
-    context = context.withRunner(specRunner).withSpec(getNodeInfo());
+    context = withReporter(context.withRunner(specRunner).withSpec(getNodeInfo()));
     if (getNodeInfo().isSkipped()) {
       // Node.prepare is called before Node.shouldBeSkipped, so we just skip the shared spec initialization.
       // We still set the runner, as we need it in the nodeSkipped callback.
@@ -66,6 +66,7 @@ public class SpecNode extends SpockNode<SpecInfo> {
 
   @Override
   public void around(SpockExecutionContext context, Invocation<SpockExecutionContext> invocation) throws Exception {
+    startReporting();
     context.getRunContext().ensureInstalled();
     ErrorInfoCollector errorInfoCollector = new ErrorInfoCollector();
     SpockExecutionContext ctx = context.withErrorInfoCollector(errorInfoCollector);

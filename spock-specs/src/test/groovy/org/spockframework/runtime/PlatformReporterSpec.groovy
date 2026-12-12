@@ -92,7 +92,8 @@ class PlatformReporterSpec extends Specification {
   def "existing files and directories are published"() {
     given:
     reporter.started()
-    def file = Files.write(tempDir.resolve('report.txt'), 'content'.bytes)
+    def file = tempDir.resolve('report.txt')
+    file.text = 'content'
     def directory = Files.createDirectory(tempDir.resolve('screenshots'))
 
     when:
@@ -109,7 +110,8 @@ class PlatformReporterSpec extends Specification {
   def "publishing a path of the wrong type fails"() {
     given:
     reporter.started()
-    def file = Files.write(tempDir.resolve('report.txt'), 'content'.bytes)
+    def file = tempDir.resolve('report.txt')
+    file.text = 'content'
 
     when:
     reporter.publishFile(tempDir, null)

@@ -74,7 +74,7 @@ class DurationReportingInterceptor implements IMethodInterceptor {
       invocation.proceed()
     } finally {
       long durationMillis = (System.nanoTime() - start).intdiv(1_000_000)
-      invocation.reporter.publish('durationMillis', String.valueOf(durationMillis))
+      invocation.reporter.publish('durationMillis', durationMillis.toString())
     }
   }
 }

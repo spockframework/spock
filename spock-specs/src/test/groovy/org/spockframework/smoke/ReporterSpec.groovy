@@ -259,8 +259,8 @@ class ASpec extends Specification {
   def "a feature"() {
     given:
     def reporter = specificationContext.reporter
-    reporter.publishFile('report.txt', 'text/plain') { java.nio.file.Files.write(it, 'content'.bytes) }
-    reporter.publishDirectory('screenshots') { java.nio.file.Files.write(it.resolve('a.png'), [1] as byte[]) }
+    reporter.publishFile('report.txt', 'text/plain') { it.text = 'content' }
+    reporter.publishDirectory('screenshots') { it.resolve('a.png').bytes = [1] as byte[] }
 
     expect: true
   }
@@ -275,8 +275,8 @@ class ASpec extends Specification {
       'a feature -> report.txt (text/plain)',
       'a feature -> screenshots (-)'
     ]
-    new String(Files.readAllBytes(outputRoot.resolve('a_feature').resolve('report.txt'))) == 'content'
-    Files.isRegularFile(outputRoot.resolve('a_feature').resolve('screenshots').resolve('a.png'))
+    outputRoot.resolve('a_feature/report.txt').text == 'content'
+    outputRoot.resolve('a_feature/screenshots/a.png').bytes == [1] as byte[]
   }
 
   def "file names must be a single path segment"(String name) {

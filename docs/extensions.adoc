@@ -762,7 +762,7 @@ tasks.named("test", Test) {
 [[reporter-extension]]
 === Reporter
 
-Since Spock 2.6, the `@Reporter` extension injects an `org.spockframework.runtime.extension.IReporter`, which publishes additional information to the test report.
+Since Spock 2.6, the `@Reporter` extension injects a `spock.lang.IReporter`, which publishes additional information to the test report.
 Spock forwards the entries to the JUnit Platform, so build tools and IDEs can show them next to the test results.
 You can annotate a field, or a parameter of a fixture or feature method.
 
@@ -784,7 +784,7 @@ Data providers run on the shared instance, so use a `@Shared` field in a `where:
 
 Besides key-value pairs, `IReporter` can publish files and directories.
 `publishFile(Path, String)` and `publishDirectory(Path)` publish existing files.
-`publishFile(String, String, IThrowableConsumer)` and `publishDirectory(String, IThrowableConsumer)` create them in an output directory that the JUnit Platform provides for the current node.
+`publishFile(String, String, ContentWriter)` and `publishDirectory(String, ContentWriter)` create them in an output directory that the JUnit Platform provides for the current node.
 In contrast to `@TempDir`, that directory is kept after the test run.
 
 Entries published before the node has started, for example in field initializers, are published once it starts.
@@ -1282,7 +1282,7 @@ include::{sourcedir}/extension/ExtensionStoreSpec.groovy[tag=example-result]
 [[publishing-report-entries]]
 === Publishing Report Entries
 
-Since Spock 2.6, extensions can publish additional information to the test report via `org.spockframework.runtime.extension.IReporter`, the same type that specifications get injected with <<reporter-extension,`@Reporter`>>.
+Since Spock 2.6, extensions can publish additional information to the test report via `spock.lang.IReporter`, the same type that specifications get injected with <<reporter-extension,`@Reporter`>>.
 
 Extensions get the reporter from `IMethodInvocation.getReporter()`.
 Global extensions can also publish on the engine node, using `ISpockExecution.getReporter()` in `executionStart` and `executionStop`.

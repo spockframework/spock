@@ -16,6 +16,7 @@
 package org.spockframework.runtime.extension;
 
 import org.spockframework.util.Beta;
+import spock.lang.IReporter;
 
 /**
  * @author Leonard Brünings

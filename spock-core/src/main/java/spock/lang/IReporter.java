@@ -13,10 +13,11 @@
  *
  */
 
-package org.spockframework.runtime.extension;
+package spock.lang;
 
+import org.spockframework.runtime.extension.IMethodInvocation;
+import org.spockframework.runtime.extension.ISpockExecution;
 import org.spockframework.util.Beta;
-import org.spockframework.util.IThrowableConsumer;
 import org.spockframework.util.Nullable;
 
 import java.nio.file.Path;
@@ -27,7 +28,7 @@ import java.util.Map;
  * Publishes additional information about the currently running specification, feature, or iteration
  * to the test report, for example, to the JUnit Platform reporting infrastructure.
  * <p>
- * Specifications get a reporter injected with {@link spock.lang.Reporter @Reporter},
+ * Specifications get a reporter injected with {@link Reporter @Reporter},
  * extensions get it from {@link IMethodInvocation#getReporter()} and {@link ISpockExecution#getReporter()}.
  * <p>
  * The entries are attached to the closest node that is visible in the test report:
@@ -102,7 +103,7 @@ public interface IReporter {
   /**
    * Creates a file in the output directory of the current node, lets {@code writer} fill it, and publishes it.
    * <p>
-   * In contrast to {@link spock.lang.TempDir}, the output directory is not deleted after the test run.
+   * In contrast to {@link TempDir}, the output directory is not deleted after the test run.
    *
    * @param name the file name; must be a single path segment
    * @param mediaType the media type of the file, for example {@code "image/png"}, or {@code null} if unknown
@@ -112,12 +113,12 @@ public interface IReporter {
    * or the test launcher provides no output directory;
    * if the node finishes while {@code writer} runs, the written content stays in the output directory unpublished
    */
-  void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer);
+  void publishFile(String name, @Nullable String mediaType, ContentWriter writer);
 
   /**
    * Creates a directory in the output directory of the current node, lets {@code writer} fill it, and publishes it.
    * <p>
-   * In contrast to {@link spock.lang.TempDir}, the output directory is not deleted after the test run.
+   * In contrast to {@link TempDir}, the output directory is not deleted after the test run.
    *
    * @param name the directory name; must be a single path segment
    * @param writer receives the path of the already created directory
@@ -126,5 +127,22 @@ public interface IReporter {
    * or the test launcher provides no output directory;
    * if the node finishes while {@code writer} runs, the written content stays in the output directory unpublished
    */
-  void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer);
+  void publishDirectory(String name, ContentWriter writer);
+
+  /**
+   * Writes the content of a file or directory that is published afterwards.
+   *
+   * @since 2.6
+   */
+  @Beta
+  @FunctionalInterface
+  interface ContentWriter {
+    /**
+     * Writes the content.
+     *
+     * @param path the file to create, or the already created directory to fill
+     * @throws Exception if writing fails; the exception is rethrown and nothing is published
+     */
+    void write(Path path) throws Exception;
+  }
 }

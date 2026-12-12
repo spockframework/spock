@@ -22,6 +22,7 @@ import org.spockframework.runtime.model.MethodInfo;
 import org.spockframework.runtime.model.SpecInfo;
 import org.spockframework.util.Checks;
 import org.spockframework.util.CollectionUtil;
+import spock.lang.IReporter;
 
 import java.util.Iterator;
 import java.util.List;

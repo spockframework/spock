@@ -19,6 +19,7 @@ import org.spockframework.EmbeddedSpecification
 import org.spockframework.runtime.extension.*
 import org.spockframework.runtime.model.SpecInfo
 import org.spockframework.specs.extension.SpockSnapshotter
+import spock.lang.IReporter
 import spock.lang.Snapshot
 import spock.lang.TempDir
 

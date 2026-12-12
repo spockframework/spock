@@ -19,8 +19,8 @@ import org.spockframework.EmbeddedSpecification
 import org.spockframework.runtime.extension.IGlobalExtension
 import org.spockframework.runtime.extension.IMethodInterceptor
 import org.spockframework.runtime.extension.IMethodInvocation
-import org.spockframework.runtime.extension.IReporter
 import org.spockframework.runtime.model.SpecInfo
+import spock.lang.IReporter
 import spock.lang.Reporter
 
 import org.junit.platform.engine.reporting.ReportEntry

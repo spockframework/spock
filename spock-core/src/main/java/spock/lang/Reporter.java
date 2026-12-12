@@ -16,7 +16,6 @@
 package spock.lang;
 
 import org.spockframework.runtime.extension.ExtensionAnnotation;
-import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.runtime.extension.builtin.ReporterExtension;
 import org.spockframework.util.Beta;
 

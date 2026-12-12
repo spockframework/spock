@@ -15,7 +15,7 @@
 
 package org.spockframework.runtime;
 
-import org.spockframework.runtime.extension.IReporter;
+import spock.lang.IReporter;
 import org.spockframework.runtime.extension.ISpockExecution;
 import org.spockframework.runtime.extension.IStore;
 import org.spockframework.util.Checks;

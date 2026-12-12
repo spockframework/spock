@@ -15,13 +15,12 @@
 
 package org.spockframework.runtime;
 
-import org.spockframework.runtime.extension.IReporter;
 import org.spockframework.util.Assert;
 import org.spockframework.util.Checks;
 import org.spockframework.util.ExceptionUtil;
-import org.spockframework.util.IThrowableConsumer;
 import org.spockframework.util.IThrowableFunction;
 import org.spockframework.util.Nullable;
+import spock.lang.IReporter;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -98,15 +97,15 @@ class PlatformReporter implements IReporter {
   }
 
   @Override
-  public void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer) {
+  public void publishFile(String name, @Nullable String mediaType, IReporter.ContentWriter writer) {
     Checks.notNull(writer, () -> "Writer must not be null");
     Path file = resolveInOutputDirectory(name);
-    accept(writer, file);
+    write(writer, file);
     publishFile(file, mediaType);
   }
 
   @Override
-  public void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer) {
+  public void publishDirectory(String name, IReporter.ContentWriter writer) {
     Checks.notNull(writer, () -> "Writer must not be null");
     Path directory = resolveInOutputDirectory(name);
     try {
@@ -114,7 +113,7 @@ class PlatformReporter implements IReporter {
     } catch (IOException e) {
       ExceptionUtil.sneakyThrow(e);
     }
-    accept(writer, directory);
+    write(writer, directory);
     publishDirectory(directory);
   }
 
@@ -159,9 +158,9 @@ class PlatformReporter implements IReporter {
       () -> "Name must be a single path segment: '" + name + "'");
   }
 
-  private static void accept(IThrowableConsumer<Path, ? extends Throwable> writer, Path path) {
+  private static void write(IReporter.ContentWriter writer, Path path) {
     try {
-      writer.accept(path);
+      writer.write(path);
     } catch (Throwable t) {
       ExceptionUtil.sneakyThrow(t);
     }

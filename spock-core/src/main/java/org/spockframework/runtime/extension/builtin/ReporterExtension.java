@@ -17,7 +17,7 @@ package org.spockframework.runtime.extension.builtin;
 
 import org.spockframework.runtime.extension.IMethodInterceptor;
 import org.spockframework.runtime.extension.IMethodInvocation;
-import org.spockframework.runtime.extension.IReporter;
+import spock.lang.IReporter;
 import org.spockframework.runtime.extension.IStatelessAnnotationDrivenExtension;
 import org.spockframework.runtime.extension.ParameterResolver;
 import org.spockframework.runtime.model.FieldInfo;

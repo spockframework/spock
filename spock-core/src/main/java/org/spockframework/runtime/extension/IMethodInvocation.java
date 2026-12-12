@@ -18,6 +18,7 @@ package org.spockframework.runtime.extension;
 import org.spockframework.runtime.model.*;
 import org.spockframework.util.Beta;
 import org.spockframework.util.Nullable;
+import spock.lang.IReporter;
 
 /**
  * @author Peter Niederwieser

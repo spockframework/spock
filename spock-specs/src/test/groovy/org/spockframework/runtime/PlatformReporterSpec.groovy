@@ -151,6 +151,27 @@ class PlatformReporterSpec extends Specification {
     ['key': null]   | "Report entry value for 'key' must not be blank"
   }
 
+  def "null arguments are rejected"() {
+    given:
+    reporter.started()
+
+    when:
+    action(reporter)
+
+    then:
+    IllegalArgumentException e = thrown()
+    e.message == message
+    0 * listener._
+
+    where:
+    action                                                              | message
+    ({ it.publishFile(null as Path, null) })                            | 'Published path must not be null'
+    ({ it.publishDirectory(null as Path) })                             | 'Published path must not be null'
+    ({ it.publishFile(null as String, null) { } })                      | 'Name must not be null'
+    ({ it.publishFile('report.txt', null, null) })                      | 'Writer must not be null'
+    ({ it.publishDirectory('screenshots', null) })                      | 'Writer must not be null'
+  }
+
   def "a missing output directory is reported with a Spock exception"() {
     given:
     reporter = new PlatformReporter(listener, descriptor, {

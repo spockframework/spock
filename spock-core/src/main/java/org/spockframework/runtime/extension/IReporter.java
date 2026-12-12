@@ -63,6 +63,7 @@ public interface IReporter {
    *
    * @param key the key; must not be blank
    * @param value the value; must not be blank
+   * @throws IllegalArgumentException if {@code key} or {@code value} is blank
    * @throws IllegalStateException if the node this reporter belongs to has already finished
    */
   default void publish(String key, String value) {
@@ -73,6 +74,7 @@ public interface IReporter {
    * Publishes a single value under the key {@code value}.
    *
    * @param value the value; must not be blank
+   * @throws IllegalArgumentException if {@code value} is blank
    * @throws IllegalStateException if the node this reporter belongs to has already finished
    */
   default void publish(String value) {
@@ -84,6 +86,7 @@ public interface IReporter {
    *
    * @param file the file to publish; must be a regular file
    * @param mediaType the media type of the file, for example {@code "image/png"}, or {@code null} if unknown
+   * @throws IllegalArgumentException if {@code file} is not a regular file
    * @throws IllegalStateException if the node this reporter belongs to has already finished
    */
   void publishFile(Path file, @Nullable String mediaType);
@@ -92,6 +95,7 @@ public interface IReporter {
    * Publishes an existing directory.
    *
    * @param directory the directory to publish
+   * @throws IllegalArgumentException if {@code directory} is not a directory
    * @throws IllegalStateException if the node this reporter belongs to has already finished
    */
   void publishDirectory(Path directory);

@@ -16,6 +16,7 @@
 package org.spockframework.runtime;
 
 import org.spockframework.runtime.model.*;
+import org.spockframework.util.Assert;
 import org.spockframework.util.IThrowableFunction;
 import org.spockframework.util.InternalSpockError;
 import spock.lang.Specification;
@@ -62,7 +63,7 @@ public class SpockExecutionContext implements EngineExecutionContext, Cloneable 
   public SpockExecutionContext(EngineExecutionListener engineExecutionListener,
                                IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator) {
     this.engineExecutionListener = engineExecutionListener;
-    this.outputDirectoryCreator = outputDirectoryCreator;
+    this.outputDirectoryCreator = Assert.notNull(outputDirectoryCreator);
     this.storeProvider = StoreProvider.createRootStoreProvider();
   }
 

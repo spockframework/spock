@@ -16,6 +16,8 @@
 package org.spockframework.runtime;
 
 import org.spockframework.runtime.extension.IReporter;
+import org.spockframework.util.Assert;
+import org.spockframework.util.Checks;
 import org.spockframework.util.ExceptionUtil;
 import org.spockframework.util.IThrowableConsumer;
 import org.spockframework.util.IThrowableFunction;
@@ -53,9 +55,9 @@ class PlatformReporter implements IReporter {
 
   PlatformReporter(EngineExecutionListener listener, TestDescriptor descriptor,
                    IThrowableFunction<TestDescriptor, Path, IOException> outputDirectoryCreator) {
-    this.listener = listener;
-    this.descriptor = descriptor;
-    this.outputDirectoryCreator = outputDirectoryCreator;
+    this.listener = Assert.notNull(listener);
+    this.descriptor = Assert.notNull(descriptor);
+    this.outputDirectoryCreator = Assert.notNull(outputDirectoryCreator);
   }
 
   synchronized void started() {
@@ -83,22 +85,21 @@ class PlatformReporter implements IReporter {
 
   @Override
   public void publishFile(Path file, @Nullable String mediaType) {
-    if (!Files.isRegularFile(file)) {
-      throw new IllegalArgumentException("Published path must be a regular file: " + file);
-    }
+    Checks.notNull(file, () -> "Published path must not be null");
+    Checks.checkArgument(Files.isRegularFile(file), () -> "Published path must be a regular file: " + file);
     publishFileEntry(FileEntry.from(file, mediaType));
   }
 
   @Override
   public void publishDirectory(Path directory) {
-    if (!Files.isDirectory(directory)) {
-      throw new IllegalArgumentException("Published path must be a directory: " + directory);
-    }
+    Checks.notNull(directory, () -> "Published path must not be null");
+    Checks.checkArgument(Files.isDirectory(directory), () -> "Published path must be a directory: " + directory);
     publishFileEntry(FileEntry.from(directory, null));
   }
 
   @Override
   public void publishFile(String name, @Nullable String mediaType, IThrowableConsumer<Path, ? extends Throwable> writer) {
+    Checks.notNull(writer, () -> "Writer must not be null");
     Path file = resolveInOutputDirectory(name);
     accept(writer, file);
     publishFile(file, mediaType);
@@ -106,6 +107,7 @@ class PlatformReporter implements IReporter {
 
   @Override
   public void publishDirectory(String name, IThrowableConsumer<Path, ? extends Throwable> writer) {
+    Checks.notNull(writer, () -> "Writer must not be null");
     Path directory = resolveInOutputDirectory(name);
     try {
       Files.createDirectory(directory);
@@ -139,16 +141,10 @@ class PlatformReporter implements IReporter {
    * Validates what {@link ReportEntry#from(Map)} would reject, so callers get a Spock exception instead of a JUnit one.
    */
   private static void checkEntries(Map<String, String> entries) {
-    if (entries == null || entries.isEmpty()) {
-      throw new IllegalArgumentException("Report entries must not be empty");
-    }
+    Checks.checkArgument(entries != null && !entries.isEmpty(), () -> "Report entries must not be empty");
     entries.forEach((key, value) -> {
-      if (isBlank(key)) {
-        throw new IllegalArgumentException("Report entry keys must not be blank: " + entries);
-      }
-      if (isBlank(value)) {
-        throw new IllegalArgumentException("Report entry value for '" + key + "' must not be blank");
-      }
+      Checks.checkArgument(!isBlank(key), () -> "Report entry keys must not be blank: " + entries);
+      Checks.checkArgument(!isBlank(value), () -> "Report entry value for '" + key + "' must not be blank");
     });
   }
 
@@ -157,10 +153,10 @@ class PlatformReporter implements IReporter {
   }
 
   private static void checkSingleSegment(String name) {
+    Checks.notNull(name, () -> "Name must not be null");
     Path fileName = Paths.get(name).getFileName();
-    if (name.isEmpty() || fileName == null || !fileName.toString().equals(name) || ".".equals(name) || "..".equals(name)) {
-      throw new IllegalArgumentException("Name must be a single path segment: '" + name + "'");
-    }
+    Checks.checkArgument(!name.isEmpty() && fileName != null && fileName.toString().equals(name) && !".".equals(name) && !"..".equals(name),
+      () -> "Name must be a single path segment: '" + name + "'");
   }
 
   private static void accept(IThrowableConsumer<Path, ? extends Throwable> writer, Path path) {
@@ -181,10 +177,8 @@ class PlatformReporter implements IReporter {
   }
 
   private synchronized void checkNotFinished() {
-    if (state == State.FINISHED) {
-      throw new IllegalStateException("Cannot publish report entries for '" + descriptor.getDisplayName()
-        + "' after it has finished");
-    }
+    Checks.checkState(state != State.FINISHED,
+      () -> "Cannot publish report entries for '" + descriptor.getDisplayName() + "' after it has finished");
   }
 
   private void flushPending() {

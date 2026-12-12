@@ -51,7 +51,7 @@ public class MethodInvocation implements IMethodInvocation {
     this.feature = feature;
     this.iteration = iteration;
     this.storeProvider = storeProvider;
-    this.reporter = reporter;
+    this.reporter = Checks.notNull(reporter, () -> "Reporter must not be null");
     this.sharedInstance = sharedInstance;
     this.instance = instance;
     this.target = target;

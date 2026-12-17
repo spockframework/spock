@@ -248,6 +248,37 @@ nsi                       false
     """, e.condition
   }
 
+  @Issue("https://github.com/spockframework/spock/issues/2413")
+  def "StackOverflowError from a circular toString is contained in the failure message"() {
+    when:
+    runner.runSpecBody '''
+      def test() {
+        expect:
+        def x = new CircularToString()
+        x == "not equal"
+      }
+
+      class CircularToString {
+        CircularToString self = this
+
+        String toString() { "CircularToString(self=" + self + ")" }
+      }
+    '''
+
+    then:
+    SpockComparisonFailure e = thrown()
+    // the StackOverflowError must be caught inside the test, otherwise reporting
+    // this very failure would overflow again and the result would be dropped
+    boolean threwStackOverflowError = false
+    String message = null
+    try {
+      message = e.message
+    } catch (StackOverflowError ignored) {
+      threwStackOverflowError = true
+    }
+    !threwStackOverflowError && message != null && message.contains(' (renderer threw StackOverflowError)')
+  }
+
   def "ConstructorCallExpression with named arguments"() {
     expect:
     isRendered """

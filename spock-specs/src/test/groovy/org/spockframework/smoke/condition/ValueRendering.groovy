@@ -189,6 +189,32 @@ ${x.objectToString().replace '$ThrowingToString', '.ThrowingToString'} (renderer
     }
   }
 
+  @Issue("https://github.com/spockframework/spock/issues/2413")
+  def "stack-overflowing toString"() {
+    given:
+    def x = new CircularToString()
+    boolean threwStackOverflowError = false
+
+    when:
+    try {
+      // the StackOverflowError must be caught inside the test, otherwise reporting
+      // this very failure would overflow again and the result would be dropped
+      isRendered """
+x == null
+| |
+| false
+${x.objectToString().replace '$CircularToString', '.CircularToString'} (renderer threw StackOverflowError)
+    """, {
+        assert x == null
+      }
+    } catch (StackOverflowError ignored) {
+      threwStackOverflowError = true
+    }
+
+    then:
+    !threwStackOverflowError
+  }
+
   def "enum literal"() {
     expect:
     isRendered '''
@@ -286,6 +312,18 @@ ${x.dump()}
 
     String toString() {
       throw new UnsupportedOperationException()
+    }
+  }
+
+  static class CircularToString {
+    CircularToString self = this
+
+    String objectToString() {
+      super.toString()
+    }
+
+    String toString() {
+      "CircularToString(self=" + self + ")"
     }
   }
 

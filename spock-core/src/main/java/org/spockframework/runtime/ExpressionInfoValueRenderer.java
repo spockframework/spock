@@ -80,7 +80,9 @@ public class ExpressionInfoValueRenderer {
 
     try {
       str = doRenderValue(expr);
-    } catch (Exception e) {
+    } catch (Exception | StackOverflowError e) {
+      // a StackOverflowError from a self-recursive toString() is recoverable here;
+      // swallowing it keeps failure reporting from blowing up itself, see #2413
       return String.format("%s (renderer threw %s)",
           javaLangObjectToString(value), e.getClass().getSimpleName());
     }

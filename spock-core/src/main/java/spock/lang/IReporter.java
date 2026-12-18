@@ -124,7 +124,8 @@ public interface IReporter {
   void publishFile(String name, @Nullable String mediaType, ContentWriter writer);
 
   /**
-   * Creates a directory in the output directory of the current node, lets {@code writer} fill it, and publishes it.
+   * Creates a directory in the output directory of the current node, unless it already exists,
+   * lets {@code writer} fill it, and publishes it.
    * <p>
    * In contrast to {@link TempDir}, the output directory is not deleted after the test run.
    *

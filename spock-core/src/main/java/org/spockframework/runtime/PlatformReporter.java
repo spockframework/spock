@@ -116,7 +116,8 @@ class PlatformReporter implements IReporter {
     Checks.notNull(writer, () -> "Writer must not be null");
     Path directory = resolveInOutputDirectory(name);
     try {
-      Files.createDirectory(directory);
+      // the directory may already exist, for example if it is published several times
+      Files.createDirectories(directory);
     } catch (IOException e) {
       ExceptionUtil.sneakyThrow(e);
     }

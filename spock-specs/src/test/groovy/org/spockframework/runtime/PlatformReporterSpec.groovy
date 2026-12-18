@@ -138,6 +138,21 @@ class PlatformReporterSpec extends Specification {
     outputDirectory.resolve('screenshots/nested/a.png').bytes == [1] as byte[]
   }
 
+  def "publishing a directory with the same name again reuses it"() {
+    given:
+    def outputDirectory = tempDir.resolve('output')
+    reporter = new PlatformReporter(listener, descriptor, { Files.createDirectories(outputDirectory) })
+    reporter.started()
+
+    when:
+    reporter.publishDirectory('screenshots') { it.resolve('first.png').bytes = [1] as byte[] }
+    reporter.publishDirectory('screenshots') { it.resolve('second.png').bytes = [2] as byte[] }
+
+    then:
+    2 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == outputDirectory.resolve('screenshots') })
+    outputDirectory.resolve('screenshots').toFile().list().toList().toSorted() == ['first.png', 'second.png']
+  }
+
   def "publishing a path of the wrong type fails"() {
     given:
     reporter.started()

@@ -785,6 +785,7 @@ Data providers run on the shared instance, so use a `@Shared` field in a `where:
 Besides key-value pairs, `IReporter` can publish files and directories, which end up in an output directory that the JUnit Platform provides for the current node.
 In contrast to `@TempDir`, that directory is kept after the test run.
 `publishFile(String, String, ContentWriter)` and `publishDirectory(String, ContentWriter)` create the file or directory there and let you write its content.
+Publishing a directory with the same name again reuses it.
 `publishFile(Path, String)` and `publishDirectory(Path)` copy an existing file or directory there, so it can be published from a `@TempDir`.
 
 Entries published before the node has started, for example in field initializers, are published once it starts.

@@ -112,22 +112,30 @@ class PlatformReporterSpec extends Specification {
     1 * listener.reportingEntryPublished(descriptor, { ReportEntry it -> it.keyValuePairs == [a: '1', b: '2'] })
   }
 
-  def "existing files and directories are published"() {
+  def "existing files and directories are copied to the output directory and published"() {
     given:
+    def outputDirectory = tempDir.resolve('output')
+    reporter = new PlatformReporter(listener, descriptor, { Files.createDirectories(outputDirectory) })
     reporter.started()
-    def file = tempDir.resolve('report.txt')
+    def source = Files.createDirectory(tempDir.resolve('source'))
+    def file = source.resolve('report.txt')
     file.text = 'content'
-    def directory = Files.createDirectory(tempDir.resolve('screenshots'))
+    def directory = Files.createDirectories(source.resolve('screenshots/nested'))
+    directory.resolve('a.png').bytes = [1] as byte[]
 
     when:
     reporter.publishFile(file, 'text/plain')
-    reporter.publishDirectory(directory)
+    reporter.publishDirectory(directory.parent)
 
     then:
-    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == file && it.mediaType.get() == 'text/plain' })
+    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == outputDirectory.resolve('report.txt') && it.mediaType.get() == 'text/plain' })
 
     then:
-    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == directory && !it.mediaType.present })
+    1 * listener.fileEntryPublished(descriptor, { FileEntry it -> it.path == outputDirectory.resolve('screenshots') && !it.mediaType.present })
+
+    and:
+    outputDirectory.resolve('report.txt').text == 'content'
+    outputDirectory.resolve('screenshots/nested/a.png').bytes == [1] as byte[]
   }
 
   def "publishing a path of the wrong type fails"() {

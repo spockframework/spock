@@ -82,21 +82,29 @@ public interface IReporter {
   }
 
   /**
-   * Publishes an existing file.
+   * Copies an existing file to the output directory of the current node and publishes the copy.
+   * <p>
+   * A file with the same name in the output directory is replaced,
+   * so the file can be published from a directory that is deleted later, for example a {@link TempDir}.
    *
    * @param file the file to publish; must be a regular file
    * @param mediaType the media type of the file, for example {@code "image/png"}, or {@code null} if unknown
    * @throws IllegalArgumentException if {@code file} is not a regular file
-   * @throws IllegalStateException if the node this reporter belongs to has already finished
+   * @throws IllegalStateException if the node this reporter belongs to has already finished,
+   * or the test launcher provides no output directory
    */
   void publishFile(Path file, @Nullable String mediaType);
 
   /**
-   * Publishes an existing directory.
+   * Copies an existing directory with its content to the output directory of the current node and publishes the copy.
+   * <p>
+   * Files with the same names in the output directory are replaced,
+   * so the directory can be published even if it is deleted later, for example a {@link TempDir}.
    *
    * @param directory the directory to publish
    * @throws IllegalArgumentException if {@code directory} is not a directory
-   * @throws IllegalStateException if the node this reporter belongs to has already finished
+   * @throws IllegalStateException if the node this reporter belongs to has already finished,
+   * or the test launcher provides no output directory
    */
   void publishDirectory(Path directory);
 

@@ -782,10 +782,10 @@ A `@Shared` field and parameters of `setupSpec` and `cleanupSpec` report on the 
 Other fields and parameters of `setup`, `cleanup`, and feature methods report on the iteration if the feature is unrolled, otherwise on the feature, for example if it is <<data_driven_testing.adoc#_method_uprolling_and_unrolling,rolled-up>>.
 Data providers run on the shared instance, so use a `@Shared` field in a `where:` block, which reports on the specification.
 
-Besides key-value pairs, `IReporter` can publish files and directories.
-`publishFile(Path, String)` and `publishDirectory(Path)` publish existing files.
-`publishFile(String, String, ContentWriter)` and `publishDirectory(String, ContentWriter)` create them in an output directory that the JUnit Platform provides for the current node.
+Besides key-value pairs, `IReporter` can publish files and directories, which end up in an output directory that the JUnit Platform provides for the current node.
 In contrast to `@TempDir`, that directory is kept after the test run.
+`publishFile(String, String, ContentWriter)` and `publishDirectory(String, ContentWriter)` create the file or directory there and let you write its content.
+`publishFile(Path, String)` and `publishDirectory(Path)` copy an existing file or directory there, so it can be published from a `@TempDir`.
 
 Entries published before the node has started, for example in field initializers, are published once it starts.
 Publishing to a reporter after its node has finished throws an `IllegalStateException`.

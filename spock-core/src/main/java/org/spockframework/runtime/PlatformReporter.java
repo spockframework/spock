@@ -29,6 +29,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
+
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 import org.junit.platform.commons.JUnitException;
 import org.junit.platform.engine.EngineExecutionListener;
@@ -89,16 +92,14 @@ class PlatformReporter implements IReporter {
 
   @Override
   public void publishFile(Path file, @Nullable String mediaType) {
-    Checks.notNull(file, () -> "Published path must not be null");
-    Checks.checkArgument(Files.isRegularFile(file), () -> "Published path must be a regular file: " + file);
-    publishFileEntry(FileEntry.from(file, mediaType));
+    checkRegularFile(file);
+    publishFile(file.getFileName().toString(), mediaType, target -> Files.copy(file, target, REPLACE_EXISTING));
   }
 
   @Override
   public void publishDirectory(Path directory) {
-    Checks.notNull(directory, () -> "Published path must not be null");
-    Checks.checkArgument(Files.isDirectory(directory), () -> "Published path must be a directory: " + directory);
-    publishFileEntry(FileEntry.from(directory, null));
+    checkDirectory(directory);
+    publishDirectory(directory.getFileName().toString(), target -> copyDirectory(directory, target));
   }
 
   @Override
@@ -106,7 +107,8 @@ class PlatformReporter implements IReporter {
     Checks.notNull(writer, () -> "Writer must not be null");
     Path file = resolveInOutputDirectory(name);
     write(writer, file);
-    publishFile(file, mediaType);
+    checkRegularFile(file);
+    publishFileEntry(FileEntry.from(file, mediaType));
   }
 
   @Override
@@ -119,11 +121,35 @@ class PlatformReporter implements IReporter {
       ExceptionUtil.sneakyThrow(e);
     }
     write(writer, directory);
-    publishDirectory(directory);
+    checkDirectory(directory);
+    publishFileEntry(FileEntry.from(directory, null));
   }
 
   private void publishFileEntry(FileEntry entry) {
     emit(() -> listener.fileEntryPublished(descriptor, entry));
+  }
+
+  private static void checkRegularFile(Path file) {
+    Checks.notNull(file, () -> "Published path must not be null");
+    Checks.checkArgument(Files.isRegularFile(file), () -> "Published path must be a regular file: " + file);
+  }
+
+  private static void checkDirectory(Path directory) {
+    Checks.notNull(directory, () -> "Published path must not be null");
+    Checks.checkArgument(Files.isDirectory(directory), () -> "Published path must be a directory: " + directory);
+  }
+
+  private static void copyDirectory(Path source, Path target) throws IOException {
+    try (Stream<Path> paths = Files.walk(source)) {
+      for (Path path : (Iterable<Path>) paths::iterator) {
+        Path destination = target.resolve(source.relativize(path).toString());
+        if (Files.isDirectory(path)) {
+          Files.createDirectories(destination);
+        } else {
+          Files.copy(path, destination, REPLACE_EXISTING);
+        }
+      }
+    }
   }
 
   private Path resolveInOutputDirectory(String name) {
@@ -142,7 +168,7 @@ class PlatformReporter implements IReporter {
   }
 
   /**
-   * Validates what {@link ReportEntry#from(Map)} would reject, so callers get a Spock exception instead of a JUnit one.
+   * Validates the entries before {@link ReportEntry#from(Map)}, so callers get a Spock exception instead of a JUnit one.
    */
   private static void checkEntries(Map<String, String> entries) {
     Checks.checkArgument(entries != null && !entries.isEmpty(), () -> "Report entries must not be empty");

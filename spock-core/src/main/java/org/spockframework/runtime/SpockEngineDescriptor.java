@@ -15,6 +15,8 @@
 
 package org.spockframework.runtime;
 
+import org.junit.platform.engine.TestDescriptor;
+import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.UniqueId;
 import org.junit.platform.engine.support.descriptor.EngineDescriptor;
 import org.junit.platform.engine.support.hierarchical.Node;
@@ -22,6 +24,7 @@ import org.junit.platform.engine.support.hierarchical.ThrowableCollector;
 
 public class SpockEngineDescriptor extends EngineDescriptor implements Node<SpockExecutionContext> {
   private final RunContext runContext;
+  private volatile PlatformReporter reporter;
 
   public SpockEngineDescriptor(UniqueId uniqueId, RunContext runContext) {
     super(uniqueId, "Spock");
@@ -30,12 +33,15 @@ public class SpockEngineDescriptor extends EngineDescriptor implements Node<Spoc
 
   @Override
   public SpockExecutionContext prepare(SpockExecutionContext context) throws Exception {
-    return context.withRunContext(runContext);
+    SpockExecutionContext result = context.withRunContext(runContext).withReporterFor(this);
+    reporter = result.getReporter();
+    return result;
   }
 
   @Override
   public SpockExecutionContext before(SpockExecutionContext context) throws Exception {
-    SpockExecution spockExecution = new SpockExecution(context.getStoreProvider());
+    reporter.started();
+    SpockExecution spockExecution = new SpockExecution(context.getStoreProvider(), reporter);
     context.getRunContext().startExecution(spockExecution);
     return context;
   }
@@ -43,11 +49,18 @@ public class SpockEngineDescriptor extends EngineDescriptor implements Node<Spoc
   @Override
   public void after(SpockExecutionContext context) throws Exception {
     ThrowableCollector collector = new ThrowableCollector(__ -> false);
-    SpockExecution spockExecution = new SpockExecution(context.getStoreProvider());
+    SpockExecution spockExecution = new SpockExecution(context.getStoreProvider(), reporter);
     collector.execute(() -> runContext.stopExecution(spockExecution));
     collector.execute(runContext::stop);
     collector.execute(context.getStoreProvider()::close);
     collector.assertEmpty();
+  }
+
+  @Override
+  public void nodeFinished(SpockExecutionContext context, TestDescriptor testDescriptor, TestExecutionResult result) {
+    if (reporter != null) {
+      reporter.finished();
+    }
   }
 
   RunContext getRunContext() {

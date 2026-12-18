@@ -33,7 +33,9 @@ public class SpockEngine extends HierarchicalTestEngine<SpockExecutionContext> {
 
   @Override
   protected SpockExecutionContext createExecutionContext(ExecutionRequest request) {
-    return new SpockExecutionContext(request.getEngineExecutionListener());
+    // look up the creator lazily, as getOutputDirectoryCreator() throws if the launcher configured none
+    return new SpockExecutionContext(request.getEngineExecutionListener(),
+      descriptor -> request.getOutputDirectoryCreator().createOutputDirectory(descriptor));
   }
 
   @Override

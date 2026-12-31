@@ -173,6 +173,36 @@ class ResponseGenerators extends Specification {
     1 * list.remove(_) >> { int foo -> assert foo == 5 }
   }
 
+  @Issue("https://github.com/spockframework/spock/issues/1041")
+  def "a typed Object array parameter receives the varargs array"(Object[] values) {
+    given:
+    VarargReceiver receiver = Mock()
+
+    when:
+    def result = receiver.receive(values)
+
+    then:
+    1 * receiver.receive(_) >> { Object[] args -> args }
+    result.is(values)
+
+    where:
+    values << [null, new Object[0], ["one"] as Object[], ["one", "two"] as Object[], [["nested"] as Object[]] as Object[]]
+  }
+
+  def "an untyped response parameter receives the argument list containing the varargs array"() {
+    given:
+    VarargReceiver receiver = Mock()
+
+    when:
+    def result = receiver.receive("one", "two")
+
+    then:
+    1 * receiver.receive(_) >> { args -> args }
+    result instanceof List
+    result.size() == 1
+    result[0] == ["one", "two"]
+  }
+
   @Issue("https://github.com/spockframework/spock/issues/288")
   def "exceptions thrown from code response generators aren't wrapped"() {
     def callable = Mock(Callable)
@@ -193,6 +223,10 @@ class ResponseGenerators extends Specification {
 
   interface Named {
     String getName()
+  }
+
+  interface VarargReceiver {
+    Object receive(Object... values)
   }
 
   interface Calculator {

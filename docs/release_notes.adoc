@@ -12,6 +12,7 @@ include::include.adoc[]
 ** Writing a public field, or a property value that needs coercion, now works as well
 ** Writing an unknown property now throws `MissingPropertyException` instead of `MissingMethodException`
 * Fix `GroovySpy` invoking a `final` property accessor twice if it throws a checked exception
+* Pass the original array to a mock response closure when both the method and the closure take a single `Object[]` parameter spockIssue:1041[]
 
 == 2.5 (2026-10-06)
 

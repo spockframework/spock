@@ -203,6 +203,39 @@ class ResponseGenerators extends Specification {
     result[0] == ["one", "two"]
   }
 
+  def "a typed Object array response keeps the fixed argument before varargs"() {
+    given:
+    VarargReceiver receiver = Mock()
+    Object[] values = ["one", "two"]
+
+    when:
+    def result = receiver.receiveWithLabel("group", values)
+
+    then:
+    1 * receiver.receiveWithLabel("group", _) >> { Object[] args -> args }
+    result.length == 1
+    result[0] instanceof List
+    result[0].size() == 2
+    result[0][0] == "group"
+    result[0][1].is(values)
+  }
+
+  def "a typed Object array response keeps the argument list for an array passed as Object"() {
+    given:
+    VarargReceiver receiver = Mock()
+    Object[] values = ["one", "two"]
+
+    when:
+    def result = receiver.receiveObject((Object) values)
+
+    then:
+    1 * receiver.receiveObject(_) >> { Object[] args -> args }
+    result.length == 1
+    result[0] instanceof List
+    result[0].size() == 1
+    result[0][0].is(values)
+  }
+
   @Issue("https://github.com/spockframework/spock/issues/288")
   def "exceptions thrown from code response generators aren't wrapped"() {
     def callable = Mock(Callable)
@@ -227,6 +260,8 @@ class ResponseGenerators extends Specification {
 
   interface VarargReceiver {
     Object receive(Object... values)
+    Object receiveWithLabel(String label, Object... values)
+    Object receiveObject(Object value)
   }
 
   interface Calculator {

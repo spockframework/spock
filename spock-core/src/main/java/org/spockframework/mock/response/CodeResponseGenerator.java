@@ -22,6 +22,7 @@ import org.spockframework.runtime.GroovyRuntimeUtil;
 import groovy.lang.Closure;
 import org.spockframework.util.ThreadSafe;
 
+import static java.util.Collections.singletonList;
 import static org.spockframework.util.ObjectUtil.uncheckedCast;
 
 /**
@@ -56,6 +57,12 @@ public class CodeResponseGenerator extends SingleResponseGenerator {
     Closure<?> code = uncheckedCast(this.code.clone());
     code.setDelegate(invocation);
     code.setResolveStrategy(Closure.DELEGATE_FIRST);
+    if (paramTypes.length == 1 && paramTypes[0] == Object[].class
+      && invocation.getArguments().size() == 1
+      && invocation.getMethod().getParameterTypes().equals(singletonList(Object[].class))) {
+      // Groovy would treat the entire argument list as a single vararg.
+      return GroovyRuntimeUtil.invokeClosure(code, invocation.getArguments().get(0));
+    }
     return GroovyRuntimeUtil.invokeClosure(code, invocation.getArguments());
   }
 }
